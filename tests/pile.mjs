@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { uniform } from 'three/tsl'
-import { pileTransport } from '../src/pile.js'
+import { pileTransport } from '../materials/cashmere/pile.js'
 
 // Run the actual TSL arithmetic for one channel, rounding each operation
 // to float32. The independent reference below uses no shader expressions.

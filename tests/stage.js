@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import { kaniDesign,kaniTexture } from '../src/kani.js'
 import { studyImages } from '../src/texture-images.js'
 import { createShellPicker } from '../src/pick.js'
-import { chooseOptics, rendererLimits } from '../src/optics/config.js'
+import { chooseOptics, rendererLimits } from '../materials/cashmere/optics/config.js'
 import { OPENINGS, DETAILS } from '../src/lens.js'
 import { poseAtTime, presentationTime } from '../src/timing.js'
 import { createSurface } from '../src/surface.js'
@@ -49,7 +49,7 @@ export async function stage({canvas,w,h,gl,mobile,view,colour,settings={},afterP
   const surface=createSurface({renderer,scene,camera,wasm,nx,ny,mobile,motif,afterPass,
     image:shared?.image,color:[0xffffff,0xa4513f,0x495f6f][colour]??0xffffff,
     settings:{strain:new URLSearchParams(location.search).get('strain'),...settings}})
-  const {api,brush,tint,address,pos,geo,cloth,wind,lens,render,tassels,fibres,updateYarns}=surface
+  const {api,brush,tint,address,cloth,wind,lens,render,fibres,updateYarns}=surface
   const sample=DETAILS.find(({name})=>name===view)
   const mode=sample?.mode??(view==='red'?1:view==='blue'?2:0)
   const flight=+(mode===1),detail=+(mode===2)
@@ -70,31 +70,18 @@ export async function stage({canvas,w,h,gl,mobile,view,colour,settings={},afterP
     renderer.updateFrame(dt)
     const time=poseAtTime(start+(control?.freeze??seconds))
     if(next!==undefined)wind.prepare(poseAtTime(start+(control?.freeze??next)),flight,detail,lens,brush.active)
-    const cue=wind.read(time,flight,detail)
-    record?.('drape')
-    lens.compose(dt,cue,flight,detail)
-    if(control?.focusMM)lens.focus+=control.focusMM/250
-    if(settings.wrinkles===false){
-      // Both panes track the fully deformed hem with identical cameras.
-      // Only the rendered cloth and its dependent fields are recomputed.
-      api.shapeWithoutWrinkles(address,nx,ny,time,flight,detail)
-      wind.cached=null
-    }
-    const touched=brush.active
-    if(touched){
-      brush.apply(dt,pos)
-      geo.attributes.contact.needsUpdate=true
-    }
-    wind.surface(touched,record)
-    tassels(cue,tint.value)
-    record?.('fringe')
     const isolated=control?.freeze!==undefined
-    const airTime=isolated?poseAtTime(start+seconds):time
-    fibres(tint.value,control?.tuftsOnly?time:airTime,lens,isolated)
-    if(isolated&&control.tuftsOnly)fibres.tuftBreeze?.(airTime)
-    record?.('nap')
-    updateYarns?.(lens)
-    record?.('selvedge')
+    surface.pose({
+      time,dt,flight,detail,record,tint:tint.value,
+      shortOnly:control?.tuftsOnly,airTime:isolated?poseAtTime(start+seconds):undefined,
+      afterMotion(){
+        if(control?.focusMM)lens.focus+=control.focusMM/250
+        if(settings.wrinkles===false){
+          api.shapeWithoutWrinkles(address,nx,ny,time,flight,detail)
+          wind.cached=null
+        }
+      }
+    })
   }
   return {limits,dispose:surface.dispose,contact,wind,brush,updateYarns,scene,camera,start,animate,render:Object.assign(()=>render(lens),render),renderer,lens,cloth,fibres,tint,nx,ny}
 }

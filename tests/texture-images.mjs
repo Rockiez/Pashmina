@@ -2,16 +2,16 @@ import assert from 'node:assert/strict'
 import { textureVersion } from '../vite.config.js'
 import { describeImage, fromImage, studyImages } from '../src/texture-images.js'
 import { imageDigest, presetKey, recipe, slots, textureKey } from '../src/texture-record.js'
-import { chooseOptics, opticalSettings } from '../src/optics/config.js'
-import { opticalAtlas, ATLAS_WIDTH } from '../src/optics/optical-atlas.js'
-import { halfTable } from '../src/optics/half-table.js'
-import { cashmereTile, shawlMap, yarnStructure } from '../src/cashmere.js'
-import { loftMap, motifPixels } from '../src/loft.js'
-import { sheenTable } from '../src/sheen.js'
-import { apertureMap } from '../src/aperture.js'
-import { creasedVariation } from '../src/optics/crease-relief.js'
-import { spunWithGroom } from '../src/optics/raised-nap.js'
-import { yarnHeights } from '../src/yarn-relief.js'
+import { chooseOptics, opticalSettings } from '../materials/cashmere/optics/config.js'
+import { opticalAtlas, ATLAS_WIDTH } from '../materials/cashmere/optics/optical-atlas.js'
+import { halfTable } from '../materials/cashmere/optics/half-table.js'
+import { cashmereTile, shawlMap, yarnStructure } from '../materials/cashmere/cashmere.js'
+import { loftMap, motifPixels } from '../materials/cashmere/loft.js'
+import { sheenTable } from '../materials/cashmere/sheen.js'
+import { apertureMap } from '../materials/cashmere/aperture.js'
+import { creasedVariation } from '../materials/cashmere/optics/crease-relief.js'
+import { spunWithGroom } from '../materials/cashmere/optics/raised-nap.js'
+import { yarnHeights } from '../materials/cashmere/yarn-relief.js'
 
 const halfWords=Uint16Array.of(0,1,1023,0x3c00,0x8000,0x7c00,0xffff)
 const words=Buffer.alloc(halfWords.byteLength)
@@ -20,8 +20,8 @@ assert.deepEqual(halfTable(words.toString('base64')),halfWords)
 assert.throws(()=>halfTable('AA=='),/Truncated/)
 const watched=[]
 const build=textureVersion(undefined,file=>watched.push(file.replaceAll('\\','/')))
-for(const source of ['package-lock.json','src/cashmere.js','src/optics/ply-data.js',
-    'src/kani.js','src/optics/average-table.json','src/optics/optical-atlas.js','src/texture-images.js']){
+for(const source of ['package-lock.json','materials/cashmere/cashmere.js','materials/cashmere/optics/ply-data.js',
+    'src/kani.js','materials/cashmere/optics/average-table.json','materials/cashmere/optics/optical-atlas.js','src/texture-images.js']){
   assert(watched.some(file=>file.endsWith('/'+source)),source)
 }
 const request=opticalSettings(),defaults=recipe(request)
@@ -119,7 +119,7 @@ assert.equal(first.image.data,other.image.data)
 assert.notEqual(first.source,other.source)
 first.dispose()
 assert.notDeepEqual(share('aperture',()=>apertureMap(512,false),false).image.data,other.image.data)
-const independent=await import('../src/optics/optical-atlas.js?warm')
+const independent=await import('../materials/cashmere/optics/optical-atlas.js?warm')
 const copy=atlas.image.data.slice()
 independent.prepareAtlas(request,copy)
 assert.equal(independent.opticalAtlas().image.data,copy)

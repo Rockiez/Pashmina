@@ -13,7 +13,7 @@ import { fleece, sheenTable } from './sheen.js'
 import { backWindow } from './shadow.js'
 import { sun as rim, studioPosition, skylightRGB } from './aperture.js'
 import { yarnDye } from './yarn.js'
-import { behindYarns } from './underlayer.js'
+import { behindYarns } from '../../engine/optics/view-depth.js'
 import { LENGTH, WIDTH } from './dimensions.js'
 
 import { key } from './studio.js'
@@ -142,7 +142,7 @@ export function createWeave(tint, trace, motif, options={}) {
   const variation=creases?.map??shawlMap(),table=image('sheen',sheenTable)
   const clothLoft=image('loft',inputs=>loftMap(motif,options.mobile,inputs))
   const bundles=image('structure',inputs=>yarnStructure(options.mobile,clothLoft,inputs?.previous))
-  const st=uv(),rest=st.mul(vec2(LENGTH,WIDTH))
+  const st=uv(),rest=options.metric?attribute('grain','vec2').div(MM):st.mul(vec2(LENGTH,WIDTH))
   const patch=(creases?creases.patch(st):texture(variation,st)).sub(.5),drift=patch.rg.mul(DRIFT)
   // The sidewall turns continuously, sharing the two sets of incident
   // flux at its midpoint. Switching abruptly there leaves a bright seam.
@@ -160,10 +160,13 @@ export function createWeave(tint, trace, motif, options={}) {
   const comb=texture(clothLoft,st)
   const thickness=comb.r.mul(1.5).add(.25)
   const lay=comb.g.sub(.5).mul(2.16),lock=comb.b.sub(.5),decal=comb.a.sub(.5)
-  const {sky,cool,n,ambient}=windows(optics?.atelier,centroid)
+  const light=windows(optics?.atelier,centroid),n=light.n
+  const sky=options.lamps?light.sky.mul(options.lamps.rim):light.sky
+  const cool=options.lamps?light.cool.mul(options.lamps.key):light.cool
+  const ambient=options.lamps?light.ambient.mul(options.lamps.fill):light.ambient
   const v=positionView.negate().normalize()
   const nv=dot(n,v).abs().saturate()
-  const k=vec3(key.x,key.y,key.z),r=vec3(rim.x,rim.y,rim.z)
+  const k=options.lamps?.axis??vec3(key.x,key.y,key.z),r=vec3(rim.x,rim.y,rim.z)
   const thread=createYarnRelief({rest,patch,side,n,v,k,r,thickness,tint,pom:options.pom!==false,optics,image})
   const spun=rest.add(drift).div(FIBRE_SPAN)
   const napUV=rest.mul(vec2(1,-1)).add(drift.yx).div(NAP_SPAN).add(vec2(.27,.13))
@@ -211,7 +214,10 @@ export function createWeave(tint, trace, motif, options={}) {
   const loft=yarns.r.sub(.5),packing=yarns.a.sub(.5)
   const warp=yarns.g.sub(.5).mul(side).mul(.38).add(.5).add(patch.a.mul(.12))
     .add(thread.over.mul(.24)).sub(dense.mul(.118)).clamp(.08,.92)
-  const edge=st.y.min(st.y.oneMinus()).mul(WIDTH)
+  const cuts=options.metric&&options.shell?attribute('edgeMM','vec4'):null
+  const edge=options.metric
+    ? cuts?cuts.x.min(cuts.y).min(cuts.z.min(cuts.w)).div(MM):float(1)
+    : st.y.min(st.y.oneMinus()).mul(WIDTH)
   const turn=edge.add(nap.r.sub(.5).mul(.0011)).div(.006).saturate()
   const roll=turn.mul(turn.oneMinus()).mul(4).mul(smoothstep(.002,.01,fwidth(edge)).oneMinus())
   const fuzzBase=fibre.rg.sub(.5).mul(.79).add(nap.rg.sub(.5).mul(vec2(.49,-.49))).add(napSlope)
@@ -322,7 +328,7 @@ export function createWeave(tint, trace, motif, options={}) {
     sheet.dye.mul(reverseLight.mul(.62).mul(ao).add(local).add(flux.y.mul(.13)))
   const sheetAbsorption=sheet.dye.max(.009).log().mul(-.49).add(1.09)
   const opacity=calibrated?rearPort.total.max(1e-10).log().negate():sheetAbsorption.mul(sheetMass).mul(exitPath)
-  const layer=behindYarns(rearColour,options.mobile,opacity,calibrated)
+  const layer=behindYarns(rearColour,options.mobile,opacity,calibrated,1,options.viewLayers)
   material.userData.underlayer=layer
   // A continuous lay per lock, with smaller fibre deviations underneath.
   const napAxis=TBNViewMatrix.mul(vec3(sn.mul(-LENGTH/WIDTH),cs,0)).normalize()

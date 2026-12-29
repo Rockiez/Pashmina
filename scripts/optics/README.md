@@ -1,6 +1,6 @@
 # Offline calibration
 
-The browser uses the tables already in [src/optics](../../src/optics). A regular build only needs Node.js. These optional experiments generate smaller controls or refit individual tables.
+The browser uses the tables already in [materials/cashmere/optics](../../materials/cashmere/optics). A regular build only needs Node.js. These optional experiments generate smaller controls or refit individual tables.
 
 ## Check the supplied data
 
@@ -26,7 +26,7 @@ python scripts/optics/ply-pack.py --profile smoke --out dist/ply
 python scripts/optics/ply-validate.py --profile smoke --out dist/ply
 ```
 
-The full profile has a much larger ray budget. Use a separate working copy when fitting production data. The full packer writes to `src/optics/ply-table.json` unless given `--table`.
+The full profile has a much larger ray budget. Use a separate working copy when fitting production data. The full packer writes to `materials/cashmere/optics/ply-table.json` unless given `--table`.
 
 ## Wave and gap experiments
 
@@ -45,7 +45,7 @@ Run this block in a clean working copy. It replaces reference files. Compare the
 ```sh
 node scripts/optics/build-layers.mjs
 node scripts/optics/build-balance.mjs
-node scripts/optics/build-crossing.mjs src/optics/crossing.json
+node scripts/optics/build-crossing.mjs materials/cashmere/optics/crossing.json
 node scripts/optics/build-average.mjs
 node tests/optical-integrity.mjs
 npm run test:optics

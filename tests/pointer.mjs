@@ -5,7 +5,7 @@ import { advancePose } from '../src/timing.js'
 import { Lens } from '../src/lens.js'
 import { Brush } from '../src/brush.js'
 import { createPicker } from '../src/pick.js'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 const binary=await readFile(new URL('../public/wind.wasm',import.meta.url))
 async function setup(nx,ny,width,height){

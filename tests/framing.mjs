@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises'
 import * as T from 'three/webgpu'
 import { Lens, OPENINGS, settle, DETAILS } from '../src/lens.js'
 import { fringe } from '../src/fringe.js'
-import { sun, aperture, lightFrame, shaftFrame } from '../src/aperture.js'
-import { lightFootprint } from '../src/daylight.js'
+import { sun, aperture, lightFrame, shaftFrame } from '../materials/cashmere/aperture.js'
+import { lightFootprint } from '../materials/cashmere/daylight.js'
 import { advancePose, motionRate, presentationTime, poseAtTime, LOOP_SECONDS, SOURCE_SECONDS, ShotBlend } from '../src/timing.js'
 
 const {instance:{exports:wasm}}=await WebAssembly.instantiate(

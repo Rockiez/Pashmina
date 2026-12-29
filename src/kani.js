@@ -1,5 +1,5 @@
 import { CanvasTexture, LinearMipmapLinearFilter } from 'three/webgpu'
-import { LENGTH, WIDTH } from './dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 // A single drawing for the whole shawl. RGB records proportions of three
 // spun colours, not screen colours. Black leaves the undyed ground visible.

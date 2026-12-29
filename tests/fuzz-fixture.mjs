@@ -1,12 +1,12 @@
 import * as T from 'three/webgpu'
 import { float, vec3 } from 'three/tsl'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 import { gpuNap } from '../src/fringe.js'
-import { loftMap } from '../src/loft.js'
+import { loftMap } from '../materials/cashmere/loft.js'
 import { NapTrace } from '../src/nap-trace.js'
 import { clothShell } from '../src/shell.js'
 import { selvedge } from '../src/selvedge.js'
-import { backWindow } from '../src/shadow.js'
+import { backWindow } from '../materials/cashmere/shadow.js'
 import { sun } from '../src/studio.js'
 
 export function fixture(nx,ny,shared=true){

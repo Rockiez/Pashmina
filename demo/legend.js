@@ -1,4 +1,4 @@
-import { channels } from '../src/optics/config.js'
+import { channels } from '../materials/cashmere/optics/config.js'
 
 export function legend(mode){
   const node=document.createElement('aside')

@@ -1,10 +1,11 @@
 # Third-party notices
 
-The [MIT license](LICENSE) covers the original Pashmina code and accompanying documentation. The following components retain their own licenses. Building the browser module collects the installed license texts into `lib/NOTICE.txt` and embeds them in the module and offline pages.
+The [MIT license](LICENSE) covers the original Pashmina code and accompanying documentation. The following components retain their own licenses. The build collects the installed license texts into `NOTICE.txt` alongside the compiled modules. The renderer bundles and offline pages embed them. Keep the notice with the complete build or either SDK.
 
 | Component | Use | License and source |
 | --- | --- | --- |
 | Three.js | Rendering, TSL, WebGPU and WebGL 2 backends | [MIT](https://github.com/mrdoob/three.js/blob/r188/LICENSE) |
+| Earcut 3.0.2 | Polygon triangulation in the Three.js OBJ import path | [ISC](https://github.com/mapbox/earcut/blob/v3.0.2/LICENSE) |
 | AssemblyScript | Compiler and WebAssembly runtime support | [Apache 2.0](https://github.com/AssemblyScript/assemblyscript/blob/main/LICENSE) and [NOTICE](https://github.com/AssemblyScript/assemblyscript/blob/main/NOTICE) |
 | LTC sheen coefficients | Directional response of the fibre layer | [Apache 2.0 and modification notice](https://github.com/Rockiez/Pashmina/blob/main/public/ltc-sheen-LICENSE.txt) |
 | Vite | Build and inline worker helpers | [MIT and bundled dependencies](https://github.com/vitejs/vite/blob/main/packages/vite/LICENSE.md) |
@@ -12,7 +13,7 @@ The [MIT license](LICENSE) covers the original Pashmina code and accompanying do
 
 ## Sheen data
 
-Tizian Zeltner, Brent Burley and Matt Jen-Yuan Chiang, *Practical Multiple-Scattering Sheen Using Linearly Transformed Cosines*. The project converts the [volume coefficients](https://github.com/tizian/ltc-sheen/tree/92624114a8ffc433389256f79a10332e54ba17f6/fitting/python/data) to `src/sheen-volume.json`, rounds to six decimal places and packs them for the GPU. The [upstream license](https://github.com/tizian/ltc-sheen/blob/92624114a8ffc433389256f79a10332e54ba17f6/LICENSE) is preserved with the data.
+Tizian Zeltner, Brent Burley and Matt Jen-Yuan Chiang, *Practical Multiple-Scattering Sheen Using Linearly Transformed Cosines*. The project converts the [volume coefficients](https://github.com/tizian/ltc-sheen/tree/92624114a8ffc433389256f79a10332e54ba17f6/fitting/python/data) to `engine/optics/sheen-volume.json`, rounds to six decimal places and packs them for the GPU. The [upstream license](https://github.com/tizian/ltc-sheen/blob/92624114a8ffc433389256f79a10332e54ba17f6/LICENSE) is preserved with the data.
 
 ## Motion study
 

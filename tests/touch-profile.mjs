@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Mesh, PlaneGeometry, Vector2, Vector3 } from 'three/webgpu'
 import { Brush } from '../src/brush.js'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 // Cross a flat section of the weave in half a second, then leave it alone.
 // The normal points towards the viewer, so a dip and its folds have opposite signs.

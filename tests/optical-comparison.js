@@ -1,5 +1,5 @@
 import { stage,studyAssets } from './stage.js'
-import { opticalSettings } from '../src/optics/config.js'
+import { opticalSettings } from '../materials/cashmere/optics/config.js'
 import { describe,disposeStage } from './optical-tools.js'
 import { reliefPairs,reliefSettings,displayDelta } from './relief-pairs.js'
 import { pairs as opticalPairs,viewNames,dyeNames,decimal,pairQuery } from './optical-pairs.js'

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import { uv,vec3 } from 'three/tsl'
-import { evaluatePlyScattering } from '../src/optics/ply-scattering.js'
-import { plyStorageBilinear } from '../src/optics/ply-storage.js'
-import { plyAtlas } from '../src/optics/ply-data.js'
-import { opticalAtlas,prepareAtlas } from '../src/optics/optical-atlas.js'
-import balance from '../src/optics/balance-table.json' with {type:'json'}
+import { evaluatePlyScattering } from '../materials/cashmere/optics/ply-scattering.js'
+import { plyStorageBilinear } from '../materials/cashmere/optics/ply-storage.js'
+import { plyAtlas } from '../materials/cashmere/optics/ply-data.js'
+import { opticalAtlas,prepareAtlas } from '../materials/cashmere/optics/optical-atlas.js'
+import balance from '../materials/cashmere/optics/balance-table.json' with {type:'json'}
 
 const sizes=[]
 function source(mode,lobes,direct,multi){

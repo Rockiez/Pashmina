@@ -1,4 +1,4 @@
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { Brush } from '../src/brush.js'

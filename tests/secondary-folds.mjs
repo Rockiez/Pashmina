@@ -1,7 +1,7 @@
 // node tests/secondary-folds.mjs [candidate.wasm] [saved-pre-wrinkle.wasm]
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { LENGTH, WIDTH, MM } from '../src/dimensions.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
 
 async function load(path) {
   const { instance } = await WebAssembly.instantiate(await readFile(path), {

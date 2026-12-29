@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as T from 'three/webgpu'
 import { attribute, float, normalViewGeometry, positionView, uniform, uv, vec2, vec3 } from 'three/tsl'
-import { COURSES, SAMPLES, RELIEF_MM, createYarnRelief, yarnHeights } from '../src/yarn-relief.js'
-import { LENGTH, WIDTH, MM } from '../src/dimensions.js'
-import { PICKS, ENDS, THICKNESS } from '../src/loft.js'
-import { generator } from '../src/cashmere.js'
+import { COURSES, SAMPLES, RELIEF_MM, createYarnRelief, yarnHeights } from '../materials/cashmere/yarn-relief.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
+import { PICKS, ENDS, THICKNESS } from '../materials/cashmere/loft.js'
+import { generator } from '../materials/cashmere/cashmere.js'
 import { clothShell } from '../src/shell.js'
 import { selvedge } from '../src/selvedge.js'
-import { backWindow } from '../src/shadow.js'
-import { studioPosition, sun } from '../src/aperture.js'
+import { backWindow } from '../materials/cashmere/shadow.js'
+import { studioPosition, sun } from '../materials/cashmere/aperture.js'
 import { Lens, DETAILS } from '../src/lens.js'
 import { LOOP_SECONDS, poseAtTime } from '../src/timing.js'
 
@@ -118,7 +118,7 @@ function shaders(mesh,camera=new T.PerspectiveCamera()){
 // A dependency through the hem colour or the sheet's density would quietly
 // reintroduce the full view-ray march in several prepasses.
 if(process.argv.includes('--passes')){
-  const {createWeave}=await import('../src/weave.js')
+  const {createWeave}=await import('../materials/cashmere/weave.js')
   const {NapTrace}=await import('../src/nap-trace.js')
   const motif=new T.DataTexture(new Uint8Array(4*64*64).fill(33),64,64)
   const g=new T.PlaneGeometry(LENGTH,WIDTH,16,16)

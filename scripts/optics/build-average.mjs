@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { DataUtils } from 'three/webgpu'
 import { directionSample,pairFromSamples } from '../../tests/ply-balanced.mjs'
-import { yarnHeights,COURSES } from '../../src/yarn-relief.js'
-import { opticalAtlas,ATLAS_WIDTH,GAUGE } from '../../src/optics/optical-atlas.js'
-import { plyLayout } from '../../src/optics/ply-data.js'
+import { yarnHeights,COURSES } from '../../materials/cashmere/yarn-relief.js'
+import { opticalAtlas,ATLAS_WIDTH,GAUGE } from '../../materials/cashmere/optics/optical-atlas.js'
+import { plyLayout } from '../../materials/cashmere/optics/ply-data.js'
 const { PI,cos,sin,abs }=Math
 const nt=47,na=21,mt=(nt+1)/2,ma=(na+1)/2
 const w=nt*na,h=mt*ma
@@ -145,5 +145,5 @@ for(let i=0;i<grid.length;i++){
 }
 const sha256=createHash('sha256').update(bytes).digest('hex')
 const metadata={version:2,x:780,y:520,w,h,nt,na,sha256,ply:plyLayout.sha256,radius:[...radius],weights:[...weights]}
-writeFileSync(process.argv[2]||'src/optics/average-table.json',JSON.stringify({...metadata,half:bytes.toString('base64')})+'\n')
+writeFileSync(process.argv[2]||'materials/cashmere/optics/average-table.json',JSON.stringify({...metadata,half:bytes.toString('base64')})+'\n')
 console.log({metadata,reports})

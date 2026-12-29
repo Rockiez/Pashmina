@@ -3,10 +3,10 @@
 // ordinary arithmetic mean. C is a discrete ray, stored separately.
 import * as T from 'three/webgpu'
 import { screenUV, uniform, float, vec2, vec3, vec4, mix } from 'three/tsl'
-import { overlap } from '../src/optics/yarn-frame.js'
-import { pairDirection, yarnDirections } from '../src/optics/balanced-directions.js'
-import { textilePorts, scatterBudget } from '../src/optics/textile-slab.js'
-import { prepareAtlas } from '../src/optics/optical-atlas.js'
+import { overlap } from '../materials/cashmere/optics/yarn-frame.js'
+import { pairDirection, yarnDirections } from '../materials/cashmere/optics/balanced-directions.js'
+import { textilePorts, scatterBudget } from '../materials/cashmere/optics/textile-slab.js'
+import { prepareAtlas } from '../materials/cashmere/optics/optical-atlas.js'
 import { raySlice } from './ply-rays.mjs'
 
 export const qWidth=320,qHeight=192

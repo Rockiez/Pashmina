@@ -11,6 +11,7 @@ export function notices(){
   return [
     'Pashmina\n'+read('LICENSE'),
     'Three.js\n'+read('node_modules/three/LICENSE'),
+    'Earcut 3.0.2 (bundled by Three.js)\n'+read('public/earcut-LICENSE.txt'),
     'LTC sheen data\n'+read('public/ltc-sheen-LICENSE.txt'),
     'AssemblyScript runtime\n'+read('node_modules/assemblyscript/LICENSE'),
     'AssemblyScript NOTICE\n'+read('node_modules/assemblyscript/NOTICE'),

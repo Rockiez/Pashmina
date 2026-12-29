@@ -6,7 +6,7 @@ import { attachSlack,projectedSlack } from '../src/crease-weights.js'
 import { border } from '../src/border.js'
 import { Brush } from '../src/brush.js'
 import { poseAtTime } from '../src/timing.js'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 import { slackWasm } from '../src/slack-wasm.js'
 
 function attach(source,nx,ny,mode,fine){

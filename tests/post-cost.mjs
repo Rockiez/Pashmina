@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import * as T from 'three/webgpu'
-import {focusKernel, shadowKernel} from '../src/post-kernel.js'
+import {focusKernel, shadowKernel} from '../materials/cashmere/post-kernel.js'
 import {Lens, DETAILS} from '../src/lens.js'
-import {sun} from '../src/aperture.js'
+import {sun} from '../materials/cashmere/aperture.js'
 import {poseAtTime} from '../src/timing.js'
 
 // Recover the five impulse responses of the original bilinear kernel by
@@ -139,10 +139,10 @@ if(motion){
 // building the front layer inside both branches emits duplicate reads.
 async function checkShaders(){
   const {float,vec3}=await import('three/tsl')
-  const {backWindow}=await import('../src/shadow.js')
-  const {studioAir}=await import('../src/atmosphere.js')
-  const {roomReturn}=await import('../src/optics/bounce.js')
-  const {createCameraPass}=await import('../src/focus.js')
+  const {backWindow}=await import('../materials/cashmere/shadow.js')
+  const {studioAir}=await import('../materials/cashmere/atmosphere.js')
+  const {roomReturn}=await import('../materials/cashmere/optics/bounce.js')
+  const {createCameraPass}=await import('../materials/cashmere/focus.js')
   for(const forceWebGL of [false,true])for(const mobile of [false,true])for(const active of [false,true]){
     const post={focus:active,shadow:active,air:active}
     const renderer=new T.WebGPURenderer({forceWebGL,canvas:{width:800,height:600,style:{}},alpha:true,antialias:true})

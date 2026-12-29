@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { DataUtils, HalfFloatType, LinearFilter } from 'three/webgpu'
-import { sheenTable } from '../src/sheen.js'
+import { sheenTable } from '../materials/cashmere/sheen.js'
 
 const lut=sheenTable()
 const {data,width,height}=lut.image

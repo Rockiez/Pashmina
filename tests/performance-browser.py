@@ -77,8 +77,12 @@ def run(cfg):
     source = cfg.reference or cfg.page
     ref = flags if cfg.reference else flags + '&textureCache=0&strain=js'
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, executable_path=cfg.browser,
-                                    args=['--enable-gpu', '--disable-extensions', '--mute-audio'])
+        options = ['--enable-gpu', '--disable-extensions', '--mute-audio']
+        if cfg.stable_mask:
+            # Fix the independent 2D inlay rasterizer for the input comparison.
+            # Shaders, geometry, GPU attachments and all equality gates stay live.
+            options.append('--disable-accelerated-2d-canvas')
+        browser = p.chromium.launch(headless=True, executable_path=cfg.browser, args=options)
         try:
             page = browser.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1)
             errors = []
@@ -113,6 +117,8 @@ if __name__ == '__main__':
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--browser')
     parser.add_argument('--exact-screen', action='store_true')
+    parser.add_argument('--stable-mask', action='store_true',
+                        help='Use the same Canvas 2D mask backend as motion-browser and shawl-views')
     args = parser.parse_args()
     args.page = args.page.resolve()
     if args.reference:

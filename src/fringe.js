@@ -1,45 +1,19 @@
-import { updraftSpeed } from './wind-profile.js'
 import * as T from 'three/webgpu'
-import {
-  attribute, cameraProjectionMatrix, dot, float, materialColor, positionView, screenSize,
-  select, smoothstep, texture, transformNormalToView, vec3
-} from 'three/tsl'
-import { yarnDye } from './yarn.js'
-import { asNode, studioPosition, skylightRGB, sun } from './aperture.js'
+import { attribute } from 'three/tsl'
+import { strandGeometry, bindStrands } from '../engine/strand.js'
+import { attachFringe, attachNap } from '../materials/cashmere/filaments.js'
+import { updraftSpeed } from './wind-profile.js'
 import { looseTufts } from './loose-tufts.js'
 import { bindNap } from './nap-gpu.js'
-import { key } from './studio.js'
-import { softbox } from './optics/atelier.js'
-import { freeFibreTint, lineOpacity, lineRadiance } from './optics/fuzz-lines.js'
-
-// The loose fibres extend beyond the surface. Let the same aperture and
-// moving blockers illuminate their actual positions, including free tips.
-function downLight(mesh,dye,freeTint) {
-  const window=mesh.material.userData.backWindow
-  return window?.inAir
-    ? (freeTint??dye.max(.014).pow(.471)).mul(window.atelier?vec3(1):skylightRGB()).mul(window.inAir(studioPosition()))
-    : vec3(0)
-}
-
-function softIncident(mesh,level){
-  if(!mesh.material.userData.backWindow?.atelier)return level
-  return softbox(studioPosition()).mul(.85).add(vec3(.28,.229,.19)).mul(level)
-}
+export { attachNap }
 
 function randomStream(seed) {
   return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 }
 
-// How much of a pixel is covered by a yarn at this distance? Widths are
-// in model units. The rasterised line itself stays one device pixel wide.
-function projectedWidth(width){
-  return screenSize.y.mul(cameraProjectionMatrix.element(1).y).mul(width/2)
-    .div(positionView.z.negate().max(.1))
-}
-
 export function fringe(mesh,nx,ny) {
   const rnd=randomStream(391), signed=()=>rnd()*2-1
-  const groups=123, steps=7, stride=nx+1, tufts=[], indices=[], colors=[]
+  const groups=123, steps=7, stride=nx+1, tufts=[], colors=[]
   for(const sign of [-1,1]){
     // Divide each end into uneven bundles. Spread the roots over the cut
     // edge, draw them together briefly, then let the fibres come untwisted.
@@ -65,132 +39,54 @@ export function fringe(mesh,nx,ny) {
           side:spread*signed(), lift:spread*signed(), crimp:.072*signed()
         })
         const shade=.56+.31*rnd(), opacity=(stray ? .25 : .47)+.24*rnd()
-        const first=colors.length/4
         for(let j=0;j<=steps;j++){
           const t=j/steps, light=shade*(.78+.32*t)
           colors.push(light,light*.958,light*.884,opacity*(1-t*t*t))
-          if(j) indices.push(first+j-1,first+j)
         }
       }
       tufts.push({sign,phase,lean,arch,bend,twist,threads})
       start+=span
     }
   }
-  const geo=new T.BufferGeometry(), vertices=colors.length/4
-  const attr=new T.BufferAttribute(new Float32Array(vertices*3),3)
-  geo.setIndex(indices)
-  geo.setAttribute('position',attr)
+  const vertices=colors.length/4,geo=strandGeometry(vertices/(steps+1),steps)
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,4))
   const illumination=new T.BufferAttribute(new Float32Array(vertices),1)
   geo.setAttribute('tuftLight',illumination)
-  const material=new T.LineBasicNodeMaterial({vertexColors:true,transparent:true,depthWrite:false})
-  // These loose bundles contain many filaments. Follow the light at
-  // their roots and let each taper disappear in a wider view.
-  material.colorNode=materialColor.rgb.mul(softIncident(mesh,attribute('tuftLight','float'))).mul(.53)
-    .add(downLight(mesh,materialColor.rgb).mul(.88))
-  material.opacityNode=projectedWidth(.0019).min(1)
-  const strands=new T.LineSegments(geo,material)
-  strands.frustumCulled=false
-  mesh.add(strands)
-  mesh.material.userData.underlayer?.includeFringe?.(geo)
+  const strands=attachFringe(mesh,geo)
   const point=new T.Vector3(), tangent=new T.Vector3(), edge=new T.Vector3(), normal=new T.Vector3()
   const dir=new T.Vector3(), down=new T.Vector3(), inverse=new T.Quaternion()
+  const anchor={root:point,outward:tangent,along:edge,normal}
+  let pos,studio,horizon
+  const exposure=i=>{
+    if(!studio||!horizon)return 1
+    const incident=studio.getZ(i)+studio.getW(i)
+    return (.45+.43*incident)*Math.max(horizon.getX(i),horizon.getY(i))
+  }
+  const integrate=bindStrands(geo,tufts,steps,({sign},{p,blend},base)=>{
+    const light=exposure(p)*(1-blend)+exposure(p+stride)*blend
+    illumination.array.fill(light,base,base+steps+1)
+    point.fromBufferAttribute(pos,p)
+    edge.fromBufferAttribute(pos,p+stride).sub(point)
+    point.addScaledVector(edge,blend)
+    tangent.fromBufferAttribute(pos,p-sign).lerp(dir.fromBufferAttribute(pos,p+stride-sign),blend)
+    tangent.subVectors(point,tangent).normalize()
+    normal.crossVectors(tangent,edge).normalize()
+    edge.crossVectors(normal,tangent)
+    return anchor
+  },{sway:.26,rise:.23,trail:.14,flick:.12})
   return (time,tint)=>{
-    const {position:pos,studio,horizon}=mesh.geometry.attributes
+    // A loader can replace the position stream on an existing mesh.
+    const attributes=mesh.geometry.attributes
+    pos=attributes.position
+    studio=attributes.studio
+    horizon=attributes.horizon
     strands.material.color.copy(tint)
-    const exposure=i=>{
-      if(!studio||!horizon)return 1
-      const incident=studio.getZ(i)+studio.getW(i)
-      return (.45+.43*incident)*Math.max(horizon.getX(i),horizon.getY(i))
-    }
     const gust=.49+.51*updraftSpeed(time-.15)
     const angle=(time%15)*Math.PI*2/15
     down.set(0,-1,0).applyQuaternion(inverse.copy(mesh.quaternion).invert())
-    let k=0
-    for(const {sign,phase,lean,arch,bend,twist,threads} of tufts){
-      // The free ends follow a delayed phase of the same gust. Sampling
-      // from the cue keeps the lag reproducible when seeking backwards.
-      const wave=3*angle+phase, ripple=5*angle-phase*1.7
-      const sway=lean+gust*.26*Math.sin(wave), rise=arch+gust*.23*Math.cos(wave)
-      const trail=.14*gust*(Math.sin(ripple)-Math.cos(wave))
-      const flick=.12*gust*(Math.cos(ripple)+Math.sin(wave))
-      for(const {p,blend,step,gather,fall,side,lift,crimp} of threads){
-        const base=k/3
-        const light=exposure(p)*(1-blend)+exposure(p+stride)*blend
-        illumination.array.fill(light,base,base+steps+1)
-        point.fromBufferAttribute(pos,p)
-        edge.fromBufferAttribute(pos,p+stride).sub(point)
-        point.addScaledVector(edge,blend).toArray(attr.array,k)
-        k+=3
-        tangent.fromBufferAttribute(pos,p-sign).lerp(dir.fromBufferAttribute(pos,p+stride-sign),blend)
-        tangent.subVectors(point,tangent).normalize()
-        normal.crossVectors(tangent,edge).normalize()
-        edge.crossVectors(normal,tangent)
-        // Integrate equal lengths in the moving frame of the last warp.
-        // Even a lifted, curling tip keeps the same amount of yarn.
-        for(let j=0;j<steps;j++){
-          const t=(j+.5)/steps, arc=4*t*(1-t)
-          const across=gather*(1-t)**2+arc*bend+t*(sway+t*(side+trail))
-          const loft=arc*(twist+crimp*(1-2*t))+t*(rise+t*(lift+flick))
-          dir.copy(tangent).addScaledVector(edge,across).addScaledVector(normal,loft)
-            .addScaledVector(down,fall*t).normalize()
-          point.addScaledVector(dir,step).toArray(attr.array,k)
-          k+=3
-        }
-      }
-    }
-    attr.needsUpdate=true
+    integrate(angle,gust,down)
     illumination.needsUpdate=true
   }
-}
-
-export function attachNap(mesh,geo,motif,surface,coverage,coord,direction,optics,short=false) {
-  const material=new T.LineBasicNodeMaterial({transparent:true,depthWrite:false})
-  const mask=coverage??attribute('napCoverage','vec2')
-  const normal=transformNormalToView(surface.xyz).normalize()
-  const facing=dot(normal,positionView.normalize()).abs()
-  const grazing=smoothstep(.04,.69,facing).oneMinus()
-  // Hardware lines occupy one sample in width. Reduce their coverage by
-  // the projected diameter instead of drawing pale, full-pixel scratches.
-  // Approximately 15 micrometres for a 2.14 m long model.
-  const diameter=projectedWidth(.000060)
-  const threads=motif ? texture(motif,coord??attribute('napUV','vec2')).rgb : null
-  const {dye,dense}=yarnDye(materialColor.rgb,threads,.85)
-  if(direction){
-    // The axial scattering follows the *bent* fibre. The skin normal
-    // only describes sheltering, and is not a proxy for its tangent.
-    material.colorNode=lineRadiance({axis:transformNormalToView(direction.xyz),
-      view:positionView.negate().normalize(),key:asNode(key),sun:asNode(sun),
-      incident:optics.black?float(0):softIncident(mesh,surface.w),
-      rear:optics.black?vec3(0):downLight(mesh,dye,freeFibreTint(materialColor.rgb,threads,dense)),
-      pressure:direction.w.saturate(),dye,width:mask.y.abs(),grazing})
-    material.opacityNode=lineOpacity(diameter,mask,!!coord&&!short)
-  }else{
-    // Negative width marks the shorter population nestled against a roll.
-    // Its statistics are already in the coat lobe below resolving distance.
-    const fine=mask.y.lessThan(0),width=mask.y.abs()
-    const resolve=select(fine,smoothstep(.045,.185,diameter),1)
-    const exposed=grazing.mul(1.06).add(smoothstep(.77,1.8,width)).add(.09)
-    const rim=downLight(mesh,dye).mul(exposed)
-    const energy=dot(rim,vec3(.213,.715,.072))
-    // A long exposed tip can catch the whole source. Roll off the lobe
-    // before alpha compositing so that overlapping hairs keep their dye.
-    const shine=rim.mul(1.78).div(energy.mul(.87).add(1))
-    material.colorNode=dye.pow(.84).mul(surface.w.mul(.66).add(.069).add(grazing.mul(.11)))
-      .add(shine)
-    material.opacityNode=diameter.mul(grazing.mul(1.42).add(width)).mul(mask.x)
-      .min(select(fine,.185,.28)).mul(resolve)
-    if(coord){
-      const turn=smoothstep(.082,.235,diameter)
-      material.opacityNode=material.opacityNode.mul(turn).mul(.32)
-    }
-  }
-  if(optics?.debug||optics?.black&&!direction||optics?.fuzz&&['statistical','none'].includes(optics.representation))
-    material.visible=false
-  const hairs=new T.LineSegments(geo,material)
-  hairs.frustumCulled=false
-  mesh.add(hairs)
-  return material
 }
 
 // One deterministic groom for both paths. Only the CPU reference needs

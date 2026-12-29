@@ -1,5 +1,5 @@
 import { Raycaster, Vector2, Vector4 } from 'three/webgpu'
-import { wallLight, wallProjection } from '../src/optics/surround.js'
+import { wallLight, wallProjection } from '../materials/cashmere/optics/surround.js'
 
 // Sample a few texels of the presented photograph, including the light
 // in front of the wall. The camera can move through a shaft even when

@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { waveRegion, writeWaveAtlas, FIBRE_MM, SEGMENT_MM, WAVE_LAST } from '../src/optics/wave-data.js'
+import { waveRegion, writeWaveAtlas, FIBRE_MM, SEGMENT_MM, WAVE_LAST } from '../materials/cashmere/optics/wave-data.js'
 
 const width=1024,total=width*770*4
 const full=new Float32Array(total),half=new Uint16Array(total)

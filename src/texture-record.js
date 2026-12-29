@@ -1,4 +1,4 @@
-import { LENGTH, WIDTH } from './dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 // This file also runs in the I/O worker. Keep Three.js and the optical tables
 // out of that worker. A full set, including the calibrated atlas, is atomic.

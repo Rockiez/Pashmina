@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
 import { float, positionView, uv, vec2, vec3 } from 'three/tsl'
-import { diffractionKernel, diffractedWindow } from '../src/optics/diffraction-kernel.js'
-import { DIFFRACTION_ROW, writeDiffractionAtlas } from '../src/optics/diffraction-data.js'
+import { diffractionKernel, diffractedWindow } from '../materials/cashmere/optics/diffraction-kernel.js'
+import { DIFFRACTION_ROW, writeDiffractionAtlas } from '../materials/cashmere/optics/diffraction-data.js'
 import reference from './diffraction-reference.json' with { type:'json' }
 
 const width=256,data=new Uint16Array(width*840*4)

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { directionSample,pairFromSamples } from './ply-balanced.mjs'
-import balance from '../src/optics/balance-table.json' with {type:'json'}
+import balance from '../materials/cashmere/optics/balance-table.json' with {type:'json'}
 
 const {sin,cos,abs,PI}=Math
 function direction(theta,alpha){

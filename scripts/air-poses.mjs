@@ -1,4 +1,4 @@
-import {LENGTH, WIDTH} from '../src/dimensions.js'
+import {LENGTH, WIDTH} from '../materials/cashmere/dimensions.js'
 
 // A point is a view-space landmark on the *same* piece of material across
 // poses. Coordinates use the 136 × 200 measuring window, y increasing down.

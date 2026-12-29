@@ -4,19 +4,19 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {opticalSettings,chooseOptics} from '../src/optics/config.js'
-import {GAUGE,ATLAS_WIDTH as W,ATLAS_HEIGHT as H,opticalAtlas} from '../src/optics/optical-atlas.js'
-import {strandLevels} from '../src/optics/brushed-strands.js'
-import {waveRegion,WAVE_LAST} from '../src/optics/wave-data.js'
-import {palette} from '../src/optics/pigments.js'
-import {yarnHeights} from '../src/yarn-relief.js'
-import layer from '../src/optics/layer-table.json' with {type:'json'}
+import {opticalSettings,chooseOptics} from '../materials/cashmere/optics/config.js'
+import {GAUGE,ATLAS_WIDTH as W,ATLAS_HEIGHT as H,opticalAtlas} from '../materials/cashmere/optics/optical-atlas.js'
+import {strandLevels} from '../materials/cashmere/optics/brushed-strands.js'
+import {waveRegion,WAVE_LAST} from '../materials/cashmere/optics/wave-data.js'
+import {palette} from '../materials/cashmere/optics/pigments.js'
+import {yarnHeights} from '../materials/cashmere/yarn-relief.js'
+import layer from '../materials/cashmere/optics/layer-table.json' with {type:'json'}
 
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const manifest='docs/optical-data.json'
 const files={}
 for(const id of ['ply-table','layer-table','balance-table','average-table','wave-tile','diffraction-tables','fuzz-coefficients','fuzz-flow','crossing']){
-  const data=JSON.parse(readFileSync('src/optics/'+id+'.json','utf8'))
+  const data=JSON.parse(readFileSync('materials/cashmere/optics/'+id+'.json','utf8'))
   const code=['rg','rgba','half','base64'].find(k=>k in data)
   const payload=code?Buffer.from(data[code],'base64'):null
   const sha256=hash(JSON.stringify(data))

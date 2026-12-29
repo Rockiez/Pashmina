@@ -1,6 +1,7 @@
 // Keep the 900 authored poses addressable even when the wind changes pace.
 // Only fabric and optics share this clock. Touch always runs in real time.
-export const SOURCE_SECONDS=15
+import { SOURCE_SECONDS } from '../materials/cashmere/air-period.js'
+export { SOURCE_SECONDS }
 export const LOOP_SECONDS=30
 
 // Time spent per source second. The lift arrives in two impulses, the

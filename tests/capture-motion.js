@@ -1,4 +1,4 @@
-((cfg)=>{
+((cfg, readScreen)=>{
   const raf=window.requestAnimationFrame.bind(window)
   const hex=s=>Array.from(new Uint8Array(s),b=>b.toString(16).padStart(2,'0')).join('')
   const hash=d=>crypto.subtle.digest('SHA-256',d).then(hex)
@@ -31,7 +31,7 @@
   const queue=[]
   async function resolve(f){
     try{
-      const inputs=await Promise.all(f.up)
+      const [inputs]=await Promise.all([Promise.all(f.up),readScreen?.(f.idx)])
       const sha=await hash(enc.encode(JSON.stringify([inputs,f.draw])))
       trace.rows[f.idx]={sha,writes:inputs.length,draws:f.draw.length,bytes:f.bytes,stroke:f.stroke}
     }catch(e){trace.errors.push(String(e))}

@@ -1,4 +1,4 @@
-import { LENGTH, WIDTH, MM } from './dimensions.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
 import { slackWasm } from './slack-wasm.js'
 
 let compiled

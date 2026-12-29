@@ -1,4 +1,4 @@
-import { CAMERA_DISTANCE as lens } from '../src/dimensions.js'
+import { CAMERA_DISTANCE as lens } from '../materials/cashmere/dimensions.js'
 import { pixelsPerUnit as scale } from './air-poses.mjs'
 import { track,centreX,centreY } from './travel.mjs'
 

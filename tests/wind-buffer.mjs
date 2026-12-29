@@ -5,7 +5,7 @@ import { Lens, DETAILS } from '../src/lens.js'
 import { WindBuffer } from '../src/wind-buffer.js'
 import { bakeWind } from '../src/bake-wind.js'
 import { clothShell } from '../src/shell.js'
-import { loftMap } from '../src/loft.js'
+import { loftMap } from '../materials/cashmere/loft.js'
 import { poseAtTime } from '../src/timing.js'
 
 const module=await WebAssembly.compile(await readFile(new URL('../public/wind.wasm',import.meta.url)))

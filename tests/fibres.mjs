@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { Color, RepeatWrapping, ClampToEdgeWrapping, NoColorSpace } from 'three/webgpu'
 import { uniform } from 'three/tsl'
-import { createWeave } from '../src/weave.js'
-import { DRIFT, FIBRE_SPAN, NAP_SPAN, MEAN_COVERAGE, SLOPE_VARIANCE, yarnStructure } from '../src/cashmere.js'
-import { loftMap } from '../src/loft.js'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { createWeave } from '../materials/cashmere/weave.js'
+import { DRIFT, FIBRE_SPAN, NAP_SPAN, MEAN_COVERAGE, SLOPE_VARIANCE, yarnStructure } from '../materials/cashmere/cashmere.js'
+import { loftMap } from '../materials/cashmere/loft.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 const material = createWeave(uniform(new Color(0xffffff)))
 const samples = new Set()

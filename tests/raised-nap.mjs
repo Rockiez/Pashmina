@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { cashmereTile } from '../src/cashmere.js'
-import { opticalSettings } from '../src/optics/config.js'
-import { groomField,spunWithGroom } from '../src/optics/raised-nap.js'
+import { cashmereTile } from '../materials/cashmere/cashmere.js'
+import { opticalSettings } from '../materials/cashmere/optics/config.js'
+import { groomField,spunWithGroom } from '../materials/cashmere/optics/raised-nap.js'
 import { reliefPairs,reliefSettings } from './relief-pairs.js'
 import { pairQuery } from './optical-pairs.js'
 

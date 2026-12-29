@@ -1,3 +1,4 @@
+import { finishFabric } from '../engine/assembly.js'
 import { illuminate } from './studio.js'
 
 // One exact frame of simulation lead. Never queue an unbounded series
@@ -64,24 +65,25 @@ export class WindBuffer {
     // Lighting may be out of date on a resize or a manual orbit. In that
     // case reuse only the solved positions, and recompute the view terms.
     const exact=!touched && v && q.x===v[0] && q.y===v[1] && q.z===v[2] && q.w===v[3]
-    if(exact)att.normal.array.set(new Float32Array(r.buffer,12*n,3*n))
-    else api.normals(a.position,a.normal,nx,ny)
-    record?.('lensNormals')
-    coat.extrude()
-    record?.('shell')
-    if(exact){
-      this.lit++
-      att.normal.array.set(new Float32Array(r.buffer,24*n,3*n))
-      att.horizon.array.set(new Float32Array(r.buffer,36*n,2*n))
-      att.studio.array.set(new Float32Array(r.buffer,44*n,4*n))
-    }else{
-      illuminate(api,q)
-      api.horizons(a.position,a.normal,a.horizon,nx,ny,a.studio)
-    }
-    att.position.needsUpdate=att.normal.needsUpdate=true
-    att.horizon.needsUpdate=att.studio.needsUpdate=true
-    coat.shade()
-    record?.('lighting')
+    finishFabric(coat,{
+      normals(){
+        if(exact)att.normal.array.set(new Float32Array(r.buffer,12*n,3*n))
+        else api.normals(a.position,a.normal,nx,ny)
+      },
+      illuminate:()=>{
+        if(exact){
+          this.lit++
+          att.normal.array.set(new Float32Array(r.buffer,24*n,3*n))
+          att.horizon.array.set(new Float32Array(r.buffer,36*n,2*n))
+          att.studio.array.set(new Float32Array(r.buffer,44*n,4*n))
+        }else{
+          illuminate(api,q)
+          api.horizons(a.position,a.normal,a.horizon,nx,ny,a.studio)
+        }
+        att.position.needsUpdate=att.normal.needsUpdate=true
+        att.horizon.needsUpdate=att.studio.needsUpdate=true
+      }
+    },touched,record)
     this.cached=null
   }
   dispose(){

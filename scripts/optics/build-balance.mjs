@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { DataUtils } from 'three/webgpu'
 import { plyResponse } from '../../tests/ply-cpu.mjs'
-import { plyLayout } from '../../src/optics/ply-data.js'
+import { plyLayout } from '../../materials/cashmere/optics/ply-data.js'
 
 const compact=process.argv.includes('--quick')
 const nt=compact?11:31,na=compact?13:29,nh=compact?5:33
@@ -80,4 +80,4 @@ for(const multi of [false,true])for(const [j,lobes] of modes.entries()){
 const sha256=createHash('sha256').update(packed).digest('hex')
 const data={version:1,ply:plyLayout.sha256,sha256,nt,na,nh,w,h,residual:worst,half:packed.toString('base64')}
 console.log({sha256,w,h,weight:weight.reduce((a,b)=>a+b),bytes:packed.length})
-if(!compact)writeFileSync(new URL('../../src/optics/balance-table.json',import.meta.url),JSON.stringify(data)+'\n')
+if(!compact)writeFileSync(new URL('../../materials/cashmere/optics/balance-table.json',import.meta.url),JSON.stringify(data)+'\n')

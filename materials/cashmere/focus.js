@@ -1,3 +1,4 @@
+import { fabricPasses } from '../../engine/passes.js'
 import { RenderPipeline, Vector2 } from 'three/webgpu'
 import { Fn, If, dot, float, fract, pass, rtt, texture, textureSize, screenCoordinate, screenUV, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import { studioAir } from './atmosphere.js'
@@ -9,13 +10,13 @@ import { surroundLayers } from './optics/bounce.js'
 // The first cloth pass carries both coverage and defocus. Reconstruct
 // the latter across the silhouette before filtering the multisample colour.
 // A background pixel touching an in-focus hem must not borrow a far blur.
-export function createCameraPass(renderer,scene,camera,mobile,cloth,afterPass) {
+export function cameraOptics(renderer,scene,camera,mobile,cloth) {
   const passes=cloth.material.userData
   const atelier=passes.optics?.atelier
   const inspect=passes.optics?.debug||passes.optics?.black||passes.optics?.blackCloth
   const layers=inspect?null:surroundLayers(passes.optics)
   const paper=softDaylight(passes.underlayer.mask,passes.tint,mobile,atelier,passes.backWindow,layers)
-  scene.backgroundNode=inspect?vec3(0):paper.radiance
+  const background=scene.backgroundNode=inspect?vec3(0):paper.radiance
   const air=!inspect&&passes?.backWindow && passes.underlayer && passes.atmosphere!==false ?
     studioAir(camera,passes.backWindow,passes.underlayer.depth,mobile,passes.post,layers):null
   const pipeline=new RenderPipeline(renderer)
@@ -72,6 +73,12 @@ export function createCameraPass(renderer,scene,camera,mobile,cloth,afterPass) {
   }
   const across=rtt(vec4(soften(image,vec2(1,0)),1),null,null,{depthBuffer:false})
   across.name='Focus horizontal'
+  // Cache once per presentation. A nested focus pass reads the scene
+  // twice, while an editor may seek and redraw twice within one RAF.
+  // Three keys these updates on a weak reference, distinct per node.
+  let exposure=frame,blur=across
+  frame.onReference(()=>exposure)
+  across.onReference(()=>blur)
   const photo=soften(across,vec2(0,1))
   // Air scattering and the filament response already reach the lens.
   // Do not re-project an extra, spatially blurred copy of bright cloth.
@@ -88,34 +95,34 @@ export function createCameraPass(renderer,scene,camera,mobile,cloth,afterPass) {
   const grain=fract(seed.mul(52.982)).add(fract(tooth.mul(19.109))).sub(1).mul(grainSize)
   const print=atelier?printLight(luminance):luminance.max(0).min(.595).add(roll.div(roll.mul(2.519).add(1)))
   pipeline.outputNode=inspect?vec4(image.rgb,1):vec4(print.add(grain.mul(surface.r.oneMinus())),1)
-  function render(lens){
+  function prepare(lens){
+    exposure={}
+    blur={}
     passes.underlayer.focus.value=lens.focus
     passes.underlayer.magnification.value=lens.magnification??1
     spread.value=(lens.aperture??.5)*(renderer.getDrawingBufferSize(size).y/lens.screenHeight)
     passes.backWindow?.stop.update(lens)
     paper.update(lens)
-    passes?.backWindow?.render(renderer,cloth)
-    // The same current-frame wall is visible through yarn gaps and to the
-    // main camera, before the separate depth-limited volume integration.
-    paper.render?.(renderer)
-    afterPass?.('shadow')
-    passes?.underlayer?.render(renderer,cloth,camera,inspect?vec3(0):paper.radiance)
-    afterPass?.('underlayer')
-    air?.render(renderer,cloth,lens)
-    afterPass?.('air')
-    pipeline.render()
-    afterPass?.('camera')
   }
-  // Linear, pre-lens RGBA16F attachment for opt-in lab readbacks.
-  render.linearTarget=frame.renderTarget
-  // Diagnostics read these attachments only on explicit request.
-  if(paper.targets)render.surroundTargets={...paper.targets,air:air?.target}
-  render.dispose=()=>{
+  // Both the film and the portable viewer submit the same ordered passes.
+  // The output nodes here specify the lens, paper and participating medium.
+  const optics={
+    prepare, illumination:passes.backWindow, depth:passes.underlayer, air,
+    backdrop:inspect ? {radiance:vec3(0),render:r=>paper.render?.(r)} : paper,
+    lens:pipeline, linearTarget:frame.renderTarget
+  }
+  if(paper.targets)optics.surroundTargets={...paper.targets,air:air?.target}
+  optics.dispose=()=>{
+    if(scene.backgroundNode===background)scene.backgroundNode=null
     pipeline.dispose()
     across.dispose()
     frame.dispose()
     air?.dispose()
     paper.dispose?.()
   }
-  return render
+  return optics
+}
+
+export function createCameraPass(renderer,scene,camera,mobile,cloth,afterPass) {
+  return fabricPasses({renderer,scene,camera},cloth,cameraOptics(renderer,scene,camera,mobile,cloth),afterPass)
 }

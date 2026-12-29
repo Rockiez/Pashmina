@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import * as T from 'three/webgpu'
 import { fringe, nap } from '../src/fringe.js'
 import { NapTrace } from '../src/nap-trace.js'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 const {instance:{exports:wasm}}=await WebAssembly.instantiate(
   await readFile(new URL('../public/wind.wasm',import.meta.url)),{env:{abort(){throw Error('WASM abort')}}})

@@ -1,9 +1,9 @@
 import { REVISION } from 'three/webgpu'
 import build from 'virtual:texture-version'
 import TextureWorker from './texture-worker.js?worker&inline'
-import { motifPixels, loftMap } from './loft.js'
-import { cashmereTile, yarnStructure } from './cashmere.js'
-import { spunWithGroom } from './optics/raised-nap.js'
+import { motifPixels, loftMap } from '../materials/cashmere/loft.js'
+import { cashmereTile, yarnStructure } from '../materials/cashmere/cashmere.js'
+import { spunWithGroom } from '../materials/cashmere/optics/raised-nap.js'
 import { describeImage, fromImage } from './texture-images.js'
 import { presetKey, recipe, slots, textureKey } from './texture-record.js'
 

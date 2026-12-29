@@ -1,19 +1,8 @@
-import { MathUtils, Quaternion, Vector3 } from 'three/webgpu'
+import { MathUtils } from 'three/webgpu'
 import { SOURCE_SECONDS } from './timing.js'
+export { key, sun, illuminate } from '../materials/cashmere/studio.js'
 
 const {lerp}=MathUtils
-export const sun=new Vector3(.57,.64,-.89).normalize()
-// Two broad areas of daylight: a soft key and a higher rear opening.
-// The camera looks down -Z. The visibility solver works in cloth space.
-export const key = new Vector3(-.73, .56, .48).normalize()
-const fromView = new Quaternion(), a = new Vector3(), b = new Vector3()
-export function illuminate(api,rotation) {
-  fromView.copy(rotation).invert()
-  a.copy(key).applyQuaternion(fromView)
-  b.copy(sun).applyQuaternion(fromView)
-  api.windowAxes(a.x,a.y,a.z,b.x,b.y,b.z)
-}
-
 // Shared by the camera and the worker. The worker only needs the studio
 // rotation to integrate occlusion. It never touches focus or the pointer.
 export function turn(euler,time,roll,calm,portrait,near) {

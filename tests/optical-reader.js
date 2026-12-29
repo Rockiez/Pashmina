@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { LENGTH, WIDTH, MM } from '../src/dimensions.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
 const v=()=>new T.Vector3()
 const clamp=(x,m,n)=>Math.min(n,Math.max(m,x))
 

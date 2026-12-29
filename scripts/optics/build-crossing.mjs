@@ -1,9 +1,9 @@
 // Recover the optical mass of one and two yarn events from both faces
 // of the shipped relief. Do not treat two yarns as two full cloth slabs.
 import {DataUtils} from 'three/webgpu'
-import {yarnHeights,COURSES,RELIEF_MM,SAMPLES} from '../../src/yarn-relief.js'
-import {opticalAtlas,ATLAS_WIDTH,GAUGE} from '../../src/optics/optical-atlas.js'
-import {THICKNESS} from '../../src/loft.js'
+import {yarnHeights,COURSES,RELIEF_MM,SAMPLES} from '../../materials/cashmere/yarn-relief.js'
+import {opticalAtlas,ATLAS_WIDTH,GAUGE} from '../../materials/cashmere/optics/optical-atlas.js'
+import {THICKNESS} from '../../materials/cashmere/loft.js'
 import {writeFileSync} from 'node:fs'
 const tex=yarnHeights(true),g=opticalAtlas().image.data,N=GAUGE*GAUGE
 const decode=DataUtils.fromHalfFloat

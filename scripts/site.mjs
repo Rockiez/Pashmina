@@ -10,6 +10,14 @@ assert.equal(assets.length, 2, 'Review the asset list if the entry is split')
 assert(assets.some(x => x.endsWith('.css')) && assets.some(x => x.endsWith('.js')))
 const extras = {
   'examples/minimal/index.html': 'examples/minimal/index.html',
+  'examples/fabric/index.html': 'examples/fabric/index.html',
+  'lib/index.js': 'lib/index.js',
+  'lib/fabric.js': 'lib/fabric.js',
+  'lib/fabric.d.ts': 'fabric.d.ts',
+  'lib/cashmere.js': 'lib/cashmere.js',
+  'lib/cashmere.d.ts': 'cashmere.d.ts',
+  'lib/shawl.js': 'lib/shawl.js',
+  'lib/shawl.d.ts': 'shawl.d.ts',
   'images/cover.webp': 'docs/images/cover.webp',
   'lib/pashmina.js': 'lib/pashmina.js',
   'lib/NOTICE.txt': 'lib/NOTICE.txt',

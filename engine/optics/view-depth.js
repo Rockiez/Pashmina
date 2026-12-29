@@ -1,5 +1,6 @@
+import { entryProxy } from './crossings.js'
 import {
-  AdditiveBlending, Color, HalfFloatType, DepthTexture, DoubleSide, FrontSide, LinearMipmapLinearFilter, LineBasicNodeMaterial, LineSegments, Mesh, MeshBasicNodeMaterial, QuadMesh, RenderTarget, Scene, Vector2
+  AdditiveBlending, Color, HalfFloatType, DepthTexture, DoubleSide, LinearMipmapLinearFilter, LineBasicNodeMaterial, LineSegments, MeshBasicNodeMaterial, QuadMesh, RenderTarget, Scene, Vector2
 } from 'three/webgpu'
 import { vec2, vec3, vec4, cameraProjectionMatrix, textureSize, cameraNear, cameraFar, mix, smoothstep, uniform, perspectiveDepthToViewZ, positionView, screenUV, texture } from 'three/tsl'
 
@@ -7,7 +8,7 @@ import { vec2, vec3, vec4, cameraProjectionMatrix, textureSize, cameraNear, came
 // cloth, then discard that nearest surface to see the next fold (or wall).
 // Keep the front depth exact for the peel. Resolve the rear colour and
 // the optical depth with independent subpixel coverage at their edges.
-export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrated=false) {
+export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrated=false, unit=1, viewLayers=true) {
   // Reuse this draw's colour attachment for a soft projected silhouette.
   const first = new RenderTarget(1,1,{
     depthTexture:new DepthTexture(1,1),
@@ -28,12 +29,12 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
   silhouette.colorNode=vec3(1,smoothstep(.25,2.23,error.mul(magnification)),positionView.z.negate().div(cameraFar))
   const peel=new MeshBasicNodeMaterial({side:DoubleSide})
   const z=perspectiveDepthToViewZ(texture(first.depthTexture,screenUV).r,cameraNear,cameraFar)
-  peel.maskNode=positionView.z.lessThan(z.sub(.002))
+  peel.maskNode=positionView.z.lessThan(z.sub(.002*unit))
   // Filter colour and optical separation together. A single nearest depth
   // would switch kernels abruptly where the second fold ends.
   const separation=z.sub(positionView.z).max(0)
   // Bound radiance before convolution at subpixel, grazing triangles.
-  peel.outputNode=vec4(calibrated?colour:colour.clamp(0,6),separation.div(separation.add(.42)))
+  peel.outputNode=vec4(calibrated?colour:colour.clamp(0,6),separation.div(separation.add(.42*unit)))
   const absorb=new MeshBasicNodeMaterial({
     transparent:true,blending:AdditiveBlending,side:DoubleSide,
     depthTest:false,depthWrite:false,forceSinglePass:true
@@ -44,8 +45,9 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
   // The free tassels have their own depths. Include their moving lines
   // in the focus field, but never make them an opaque occluder in the peel.
   let shell,fringe
-  function includeFringe(geometry){
+  function includeFringe(geometry,stream){
     const material=new LineBasicNodeMaterial({transparent:true,opacity:.61,depthWrite:false})
+    stream?.apply(material)
     material.colorNode=silhouette.colorNode
     fringe=new LineSegments(geometry,material)
     fringe.matrixAutoUpdate=false
@@ -54,15 +56,8 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
   }
   function render(renderer,cloth,camera,background) {
     if(!shell){
-      // A closed solid is entered at a front face and left at a back
-      // face. Count only entries. This also measures focus and occlusion
-      // on the outside of the actual rolled section at extreme close-up.
-      const coat=cloth.userData.coat
-      if(coat?.fine)for(const pass of [silhouette,peel,absorb])pass.side=FrontSide
-      if(coat?.gpu)for(const pass of [silhouette,peel,absorb])coat.gpu.apply(pass)
-      shell=new Mesh(coat?.fine?coat.mesh.geometry:cloth.geometry,silhouette)
+      shell=entryProxy(cloth,[silhouette,peel,absorb])
       shell.matrixAutoUpdate=false
-      shell.frustumCulled=false
       scene.add(shell)
     }
     renderer.getDrawingBufferSize(size)
@@ -86,7 +81,10 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
     renderer.render(scene,camera)
     if(fringe)fringe.visible=false
     scene.backgroundNode=background?.isNode?background:null
-    scene.background=scene.backgroundNode?null:background
+    scene.background=scene.backgroundNode?null:(background??black)
+    // A camera still needs the true silhouette and the lit background
+    // when optical overlap is disabled for a side-by-side comparison.
+    shell.visible=viewLayers
     shell.material=peel
     renderer.setRenderTarget(next)
     renderer.render(scene,camera)
@@ -95,6 +93,7 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
     shell.material=absorb
     renderer.setRenderTarget(stack)
     renderer.render(scene,camera)
+    shell.visible=true
     pigment.render(renderer,w,h)
     density.render(renderer,w,h)
     renderer.setRenderTarget(saved)
@@ -120,7 +119,7 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
     // the same filtered second depth as the dyed return to suppress
     // unstable kernel changes when a further surface ends.
     const a=mix(tight.a,wide.a,.76).clamp(0,.9998)
-    const gap=a.mul(.42).div(a.oneMinus())
+    const gap=a.mul(.42*unit).div(a.oneMinus())
     const projected=gap.div(gap.sub(positionView.z).max(.001))
       .mul(cameraProjectionMatrix.element(1).y.abs()).mul(.5*.055)
     escape=mix(straight,density.cone(projected),.945)
@@ -128,7 +127,7 @@ export function behindYarns(colour, mobile=false, opticalDepth=vec3(1), calibrat
     const broad=density.diffuse.rgb.negate().exp()
     escape=mix(straight,broad,.63)
   }
-  return {image,escape,targets:{first,next,stack},raw:next.texture,tight,focus,magnification,includeFringe,mask:first.texture,depth:first.depthTexture,render,dispose}
+  return {image,escape,straight,targets:{first,next,stack},raw:next.texture,tight,focus,magnification,includeFringe,mask:first.texture,depth:first.depthTexture,render,dispose}
 }
 
 // Separable Gaussian. A pair of adjacent taps becomes a single linear

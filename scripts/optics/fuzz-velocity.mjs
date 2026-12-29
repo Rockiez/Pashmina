@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { SOURCE_SECONDS } from '../../src/timing.js'
-import { generator } from '../../src/cashmere.js'
+import { generator } from '../../materials/cashmere/cashmere.js'
 
 const quick=process.argv.includes('--quick')
 const dir=process.argv.find(v=>v.startsWith('--out='))?.slice(6)||
@@ -105,7 +105,7 @@ await writeFile(join(dir,quick?'velocity-quick.json':'velocity.json'),JSON.strin
 if(!quick){
   await writeFile(join(dir,'velocity.f32'),buffer)
   const base64=Buffer.from(signed.buffer).toString('base64')
-  const output=new URL('../../src/optics/fuzz-flow.json',import.meta.url)
+  const output=new URL('../../materials/cashmere/optics/fuzz-flow.json',import.meta.url)
   const data=JSON.stringify({...result,base64})+'\n'
   if(process.argv.includes('--check')){
     if(data!==await readFile(output,'utf8'))throw Error('Rebuild fuzz-flow.json')

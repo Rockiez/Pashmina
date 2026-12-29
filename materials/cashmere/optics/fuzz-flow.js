@@ -1,6 +1,6 @@
 import { Vector3 } from 'three/webgpu'
 import { mix, uniformArray, vec2, vec3 } from 'three/tsl'
-import { SOURCE_SECONDS } from '../timing.js'
+import { SOURCE_SECONDS } from '../air-period.js'
 import table from './fuzz-flow.json' with { type: 'json' }
 
 // The convected currents and the moving core from scripts/updraft.mjs.

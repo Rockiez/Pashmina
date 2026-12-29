@@ -1,7 +1,7 @@
 // Independent CPU reader of the production half-float atlas. Used for
 // projected-solid-angle integration, spectral and motion regressions.
 import { DataUtils } from 'three/webgpu'
-import { plyAtlas,plyLayout } from '../src/optics/ply-data.js'
+import { plyAtlas,plyLayout } from '../materials/cashmere/optics/ply-data.js'
 
 const {nx,ny,cx,maxTheta,normAz,fluxAz,sigma,sigmaOffset}=plyLayout
 const {width,data}=plyAtlas()

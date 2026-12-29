@@ -1,6 +1,6 @@
 import { Vector3 } from 'three/webgpu'
 import { NapTrace } from './nap-trace.js'
-import { LENGTH, WIDTH } from './dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 // Integral of a critically damped impulse from time t to infinity.
 const remaining=(t,tau)=>(1+t/tau)*Math.exp(-t/tau)

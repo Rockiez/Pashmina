@@ -1,6 +1,6 @@
 import { pressurePath } from './air-path.mjs'
 import { readFile } from 'node:fs/promises'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 import assert from 'node:assert/strict'
 
 const {instance:{exports:cloth}}=await WebAssembly.instantiate(

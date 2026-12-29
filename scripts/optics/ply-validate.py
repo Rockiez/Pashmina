@@ -325,7 +325,7 @@ def main():
     p.add_argument('--table', type=Path)
     args = p.parse_args()
     profile, out = args.profile, args.out
-    path = args.table or (ROOT/'src/optics/ply-table.json' if profile == 'full'
+    path = args.table or (ROOT/'materials/cashmere/optics/ply-table.json' if profile == 'full'
                           else out/'smoke-ply-table.json')
     handle, fixture, charts = validate(out, profile, path)
     txt = json.dumps(handle, ensure_ascii=False, indent=2)+'\n'

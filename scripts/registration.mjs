@@ -1,7 +1,7 @@
 import { softenTurns } from './inertia.mjs'
 import { track, centreX, centreY } from './travel.mjs'
 import { pixelsPerUnit as scale } from './air-poses.mjs'
-import { CAMERA_DISTANCE as lens } from '../src/dimensions.js'
+import { CAMERA_DISTANCE as lens } from '../materials/cashmere/dimensions.js'
 
 // Single-view registration has an ambiguity in depth. Estimate the small
 // residual lean of each solved pose using the measured bounds. Restrict all

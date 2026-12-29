@@ -3,18 +3,18 @@ import {
   Fn, attribute, float, fract, mix, positionGeometry, smoothstep,
   texture, varyingProperty, vec2, vec3, vec4
 } from 'three/tsl'
-import { LENGTH, MM } from './dimensions.js'
-import { attachNap } from './fringe.js'
-import { airflow, deflect } from './nap-gpu.js'
+import { LENGTH, WIDTH, MM } from './dimensions.js'
+import { attachNap } from './filaments.js'
+import { airflow } from './optics/fuzz-flow.js'
 import { generator } from './cashmere.js'
-import { bendTurn } from './optics/fuzz-bend.js'
+import { bendTurn, deflect } from './optics/fuzz-bend.js'
 
 // A returning yarn brings its own short, loose ends round the closed lip.
 // Share the visible yarn instances with the crowns. The seed belongs to
 // the yarn, independent of its draw slot, the camera and the pose.
 export const endsPerTurn=16
-export function rimDown(cloth,turns,pitch,span,edgeSample){
-  const groom=cloth.material.userData.rimNap
+export function rimDown(cloth,turns,pitch,span,edgeSample,metric=null){
+  const groom=metric??cloth.material.userData.rimNap
   if(!groom)return
   const {trace,motif,clock,optics,flow}=groom
   const shape=new InstancedBufferGeometry()
@@ -27,7 +27,11 @@ export function rimDown(cloth,turns,pitch,span,edgeSample){
       if(j)indices.push(k-1,k)
     }
   }
-  shape.setAttribute('turn',turns)
+  if(metric) {
+    for(const [name,attr] of Object.entries(turns)) {
+      if(attr.data?.isInstancedInterleavedBuffer)shape.setAttribute(name,attr)
+    }
+  } else shape.setAttribute('turn',turns)
   shape.setAttribute('position',new Float32BufferAttribute(coords,3))
   shape.setIndex(indices)
   shape.instanceCount=0
@@ -35,12 +39,12 @@ export function rimDown(cloth,turns,pitch,span,edgeSample){
   const surface=varyingProperty('vec4','vBrimLight')
   const coverage=varyingProperty('vec2','vBrimCoverage')
   const direction=optics?.fuzz?varyingProperty('vec4','vBrimFibre'):null
-  const material=attachNap(cloth,shape,motif,surface,coverage,uv,direction,optics)
+  const material=attachNap(cloth,shape,motif,surface,coverage,uv,direction,optics,false,metric)
   // At a grazing angle several dozen translucent ends can share a pixel.
   // Give each a fraction of the available projected area, after clamping
   // a hardware line's subpixel coverage. Fade before the crown leaves LOD.
   const pick=attribute('turn','vec4')
-  const steps=cloth.userData.coat.steps
+  const steps=metric?.segments??cloth.userData.coat.steps
   material.positionNode=Fn(()=>{
     const t=positionGeometry.x
     const a=positionGeometry.y,b=positionGeometry.z
@@ -57,9 +61,9 @@ export function rimDown(cloth,turns,pitch,span,edgeSample){
       tuft.x.greaterThan(.86).and(a.lessThan(.28)).select(1,0):float(0)
     const bunch=(single,packed)=>mix(single,packed,together)
     const offset=bunch(jit.x.sub(.5).mul(.94),tuft.y.sub(.5).mul(.53).add(jit.x.sub(.5).mul(.31)))
-    const u=pick.x.add(offset).mul(pitch/LENGTH).saturate()
-    const cell=u.mul(span),i=cell.floor().min(span-1),h=cell.sub(i)
-    const {topA,topB,backA,backB,outerA,outerB,studio}=edgeSample(i,h)
+    const u=pick.x.add(offset).mul(metric?pick.y:pitch/LENGTH).saturate()
+    const cell=metric?null:u.mul(span),i=metric?null:cell.floor().min(span-1),h=metric?u:cell.sub(i)
+    const {topA,topB,backA,backB,outerA,outerB,studio,chart}=edgeSample(i,h)
     const front=mix(topA,topB,h),back=mix(backA,backB,h)
     const arc=bunch(jit.y.mul(.96).add(.02),tuft.w.mul(.32).add(.29).add(jit.y.mul(.10))).mul(steps)
     const arc0=arc.floor(),v=arc.sub(arc0)
@@ -76,15 +80,17 @@ export function rimDown(cloth,turns,pitch,span,edgeSample){
     // shell.js. The perimeter walks from right to left on the far hem.
     const start=mix(left,right,h).add(axis)
     const crossTerm=nearB.sub(nearA).mul(cb.sub(ca)).add(acrossB.sub(acrossA).mul(sb.sub(sa)))
-    const corner=mix(h.add(v).sub(1).max(0),h.min(v),pick.y)
-    const root=start.add(crossTerm.mul(corner.sub(h.mul(v)))).toVar()
+    const corner=metric?h.add(v).sub(1).max(0):mix(h.add(v).sub(1).max(0),h.min(v),pick.y)
+    const anchored=start.add(crossTerm.mul(corner.sub(h.mul(v)))).toVar()
+    // Air and bending use the same calibrated units for both providers.
+    const root=metric?anchored.sub(metric.origin).mul(1000/MM):anchored
     const normal=axis.normalize()
     const along=right.sub(left).normalize(),around=normal.cross(along).normalize()
     const face=side.mul(.5).add(.5)
     const ambient=mix(back.w,front.w,face)
     const light=mix(studio.wz,studio.zw,face)
     surface.assign(vec4(normal,ambient.mul(light.x.mul(.605).add(light.y.mul(.209)).add(.215))))
-    const coord=vec2(u,pick.y)
+    const coord=metric?chart.zw.div(vec2(LENGTH*MM,WIDTH*MM)):vec2(u,pick.y)
     uv.assign(coord)
     const comb=trace&&texture(trace.texture,coord).level(0)
     const lean=comb?mix(comb.ba,comb.rg,face):vec2(0)
@@ -110,7 +116,8 @@ export function rimDown(cloth,turns,pitch,span,edgeSample){
     const shelter=mix(1,.59,smoothstep(.003,.012,mix(outerA.w,outerB.w,h).abs()))
     const weight=taper.mul(bunch(jit.w.mul(.35).add(.15),jit.w.mul(.33).add(.55))).mul(shelter)
     coverage.assign(vec2(weight,bunch(a.mul(-.46).sub(.31),jit.x.mul(-.27).sub(.79))))
-    return root.add(axisU.mul(delta.x)).add(around.mul(delta.y)).add(normal.mul(delta.z))
+    const tip=root.add(axisU.mul(delta.x)).add(around.mul(delta.y)).add(normal.mul(delta.z))
+    return metric?tip.mul(MM/1000):tip
   })()
   const down=cloth.children.at(-1)
   down.name='Cashmere · loose ends on the rolled binding'

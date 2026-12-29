@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Pashmina · 画面对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#2b251f;--line:#d8cfc1;--red:#8b422d}
+body{margin:0;color:var(--ink);background:#f7f4ee;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1500px;padding:0 4vw 30px;margin:auto}
+header,.strip,.caption,.tools,footer{display:flex;align-items:center;gap:12px}
+header,.strip,.caption,footer{justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:15px 0}
+.wordmark{font:29px/1.2 Georgia,serif;letter-spacing:-1.3px}
+small{font:11px/1.4 system-ui;letter-spacing:.18em;color:#765e4f}
+h1{font:normal clamp(23px,2.1vw,37px)/1.3 "Songti SC", SimSun, Georgia,serif;letter-spacing:.04em;margin:0}
+.strip{padding:18px 0 15px}
+.controls{display:flex;align-items:center;gap:6px}
+button,select{font:inherit;color:var(--ink);background:transparent;border:1px solid #cfc4b6;border-radius:7px;height:36px;padding:0 12px;cursor:pointer}
+select{width:clamp(146px,16vw,218px)}
+button:hover,select:hover{border-color:#887c6b}
+button[aria-pressed=true]{color:white;background:#43372e}
+button:disabled{opacity:.48;cursor:default}
+figure{margin:0;background:#e6ded3;display:grid;place-items:center;isolation:isolate}
+.frame{position:relative;overflow:hidden;width:min(100%,calc(64vh * var(--ratio)));aspect-ratio:var(--ratio);--split:50%;line-height:0}
+.frame img,.frame input,.marks{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.frame input{opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:4}
+.frame:focus-within{outline:2px solid #7c552e;outline-offset:-2px}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.rule{position:absolute;top:0;bottom:0;left:var(--split);width:1px;background:#ffffffe6;box-shadow:0 0 3px #0004}
+.rule::after{content:"‹   ›";white-space:pre;position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:38px;background:#fffcf3ed;color:#4e453a;padding:6px 10px;font:20px/1.2 Georgia;border:1px solid white}
+.tag{position:absolute;top:15px;padding:6px 10px;background:#211d18ad;color:white;letter-spacing:.04em;border-radius:4px;font-size:12px;line-height:1.3}
+.a{left:15px}.b{right:15px}
+.marks i{position:absolute;display:block;width:16px;height:16px;border-radius:100%;border:2px solid #fb5a39;box-shadow:0 0 0 1px white;transform:translate(-50%,-50%);background:transparent}
+.caption{padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.tools{gap:7px}.tools button{font-size:13px;height:33px}
+#stat{font-size:15px;font-variant-numeric:tabular-nums;font-weight:500}
+p{margin:4px 0 0;color:#675d52;font-size:13px}
+footer{padding:15px 0 0;align-items:flex-start}
+footer p{max-width:62ch;margin-top:0}
+#env{font:12px/1.65 ui-monospace,Consolas,monospace;color:#78695d;overflow-wrap:anywhere}
+details{border-bottom:1px solid var(--line);padding:13px 0;--tone:#84472e}
+summary{cursor:pointer;font-size:15px}
+summary span{color:#695b4c;font-size:13px;margin-left:1em}
+#motion .strip{gap:9px;padding:12px 0 5px}
+#motion select{font-size:14px}
+#moment,#motionData,.lane{font-variant-numeric:tabular-nums}
+#moment{font-size:13px}
+.lane{display:grid;grid-template-columns:6em minmax(0,1fr) 3.7em;gap:13px;align-items:center;margin:9px 0;font-size:13px;color:#62584f}
+.lane:first-child{color:var(--tone);font-weight:600}
+.lane>div{position:relative;background:linear-gradient(transparent 49%,#ede5d955 49%);border-bottom:1px solid #d5cbbc}
+.lane svg{display:block;width:100%;height:55px;fill:currentColor}
+.lane b{text-align:right;font-weight:inherit}
+.lane i{position:absolute;left:var(--cursor);top:0;bottom:0;width:1px;background:#392925;pointer-events:none}
+#scrub{width:calc(100% - 9.7em - 26px);margin:3px 0 8px calc(6em + 13px);accent-color:var(--tone);font-size:13px;cursor:ew-resize}
+#motionData{font-size:14px;color:var(--ink)}
+@media(max-width:720px){summary span{display:block;margin:4px 0 0}.lane{font-size:12px;gap:9px}.lane svg{height:42px}#scrub{font-size:12px;width:calc(100% - 9.7em - 18px);margin-left:calc(6em + 9px)}header{padding:11px 0}.wordmark{font-size:26px}small{font-size:10px}.strip{padding:13px 0}.frame{width:min(100%,calc(53vh * var(--ratio)))}.tag{top:8px;font-size:10px}.a{left:8px}.b{right:8px}.tools{width:100%;flex-wrap:wrap}.caption{padding:12px 0}footer{gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="wordmark">Pashmina</span><small>WEBGPU &nbsp; / &nbsp; FRAME STUDY</small></header>
+<div class="strip">
+<h1 id="title">画面对照</h1>
+<div class="controls">
+<button type="button" id="prev" aria-label="上一镜">←</button>
+<select id="view" aria-label="选择镜头"></select>
+<button type="button" id="next" aria-label="下一镜">→</button>
+</div>
+</div>
+<figure>
+<div class="frame" id="frame">
+<img id="after" alt="通用引擎画面">
+<img id="before" alt="原版画面">
+<div class="rule" id="rule"></div>
+<div class="tag a" id="a">原版</div>
+<div class="tag b" id="b">通用引擎</div>
+<div class="marks" id="marks" hidden></div>
+<input type="range" id="split" min="0" max="100" step=".1" value="50" aria-label="拖动分隔线比较同一帧">
+</div>
+</figure>
+<div class="caption">
+<div aria-live="polite"><div id="stat"></div><p id="repeat"></p></div>
+<div class="tools"><button id="old">原版</button><button id="both">分屏</button><button id="current">通用引擎</button><button id="locate" aria-pressed="false">标出差异</button></div>
+</div>
+<details id="motion" hidden>
+<summary>连续动作对照<span id="motionTotal"></span></summary>
+<div class="strip">
+<select id="sequence" aria-label="选择连续动作">
+<option value="loop">完整循环</option>
+<option value="stroke">触碰卷边</option>
+<option value="tuft">独立短绒</option>
+</select>
+<output id="moment" for="scrub"></output>
+</div>
+<div id="lanes"></div>
+<input id="scrub" type="range" min="0" aria-label="检查帧号">
+<p id="motionData"></p>
+<p id="motionScale"></p>
+</details>
+<footer>
+<p>拖动分隔线对照同一帧。数字按原始颜色缓冲计算，每个像素只计一次。图像随窗口缩放，标记圈仅指示位置。两次重绘可观察同一版本的浮点波动。</p>
+<div id="env"></div>
+</footer>
+</main>
+<script id="captures" type="application/json"><!--captured--></script>
+<script>
+const {result,plates,playback}=JSON.parse(document.getElementById('captures').textContent)
+const $=id=>document.getElementById(id), labels={hero:'主镜头',micro:'15 mm 卷边',tufts:'毛尖',ivory:'原绒',red:'茜红',fleece:'绒面',wind:'气流',fold:'舒展',backlight:'逆光',portrait:'竖幅主镜头',phoneMacro:'竖幅卷边',spiral:'回旋',gust:'托举',detail:'舒展'}
+const names=Object.keys(plates)
+const index=i=>String(i+1).padStart(2,'0')
+names.forEach((key,i)=>$('view').add(new Option(index(i)+'　'+labels[key],key)))
+function split(value){
+  $('split').value=value
+  $('frame').style.setProperty('--split',value+'%')
+  $('a').hidden=value<16
+  $('b').hidden=value>84
+  $('rule').hidden=value==0||value==100
+  for(const [id,x] of [['old',100],['both',50],['current',0]])$(id).setAttribute('aria-pressed',String(+value===x))
+}
+function mark(show){
+  $('marks').hidden=!show
+  $('locate').setAttribute('aria-pressed',String(show))
+  $('locate').textContent=show?'隐藏标记':'标出差异'
+}
+function select(key){
+  const stats=result.scenes[key],pair=plates[key],[width,height]=stats.size
+  $('view').value=key
+  $('title').textContent=labels[key]+'　·　'+width+' × '+height
+  $('frame').style.setProperty('--ratio',width/height)
+  $('before').src=pair.a
+  $('after').src=pair.b
+  $('marks').replaceChildren()
+  for(const [x,y] of pair.changed){
+    const i=document.createElement('i')
+    i.style.left=(100*(x+.5)/width)+'%'
+    i.style.top=(100*(y+.5)/height)+'%'
+    $('marks').append(i)
+  }
+  $('locate').disabled=!pair.changed.length
+  $('stat').textContent='新旧差异 '+stats.AB.pixels+' / '+(width*height).toLocaleString('en-US')+' 像素　·　最大单通道差 '+stats.AB.maxCode+' / 255'
+  $('repeat').textContent='重复渲染差异　原版 '+stats.AA.pixels+' 像素　通用引擎 '+stats.BB.pixels+' 像素　第二组新旧对照 '+stats.AB2.pixels+' 像素'
+  $('env').textContent='Chromium '+result.browser+' · '+stats.adapter.slice(0,2).join(' ')+' · '+stats.shaders+' 个着色器 · '+stats.inputs+' 组输入'
+  mark(false)
+  split(50)
+}
+$('split').oninput=e=>split(+e.target.value)
+$('old').onclick=()=>split(100)
+$('current').onclick=()=>split(0)
+$('both').onclick=()=>split(50)
+$('locate').onclick=()=>mark($('marks').hidden)
+$('view').onchange=e=>select(e.target.value)
+$('prev').onclick=()=>select(names[($('view').selectedIndex+names.length-1)%names.length])
+$('next').onclick=()=>select(names[($('view').selectedIndex+1)%names.length])
+select(names[0])
+if(playback){
+  $('motion').hidden=false
+  const rows=Object.values(playback)
+  const total=rows.reduce((n,v)=>n+v.n,0)
+  const peak=Math.max(...rows.map(v=>v.runs[0].peak))
+  $('motionTotal').textContent=total.toLocaleString('en-US')+' 帧　·　1920 × 1080　·　新旧最大单通道差 '+peak+'/255'
+  function showSequence(){
+    const {hz,n,runs}=playback[$('sequence').value]
+    const top=Math.max(1,...runs.flatMap(r=>r.changes))
+    const counts=runs[0].changes
+    const worst=Math.max(...counts)
+    $('motionData').textContent='新旧对照中，'+counts.filter(x=>x===0).length+' / '+n+' 帧完全一致，单帧最多 '+worst+' 个像素有差异。'
+    $('motionScale').textContent='三行用同一刻度，柱高从 0 到 '+top+' 个不同像素。各行分别记录新旧版本与两次同版本重绘。拖动滑块查看帧号与计数。上方固定镜头另行采集。'
+    const ns='http://www.w3.org/2000/svg'
+    const values=[]
+    $('lanes').replaceChildren()
+    runs.forEach(({changes},i)=>{
+      const row=document.createElement('div')
+      row.className='lane'
+      const label=document.createElement('span')
+      label.textContent=['原版与新版','原版重绘','新版重绘'][i]
+      const track=document.createElement('div')
+      const svg=document.createElementNS(ns,'svg')
+      svg.setAttribute('viewBox','0 0 '+n+' '+top)
+      svg.setAttribute('preserveAspectRatio','none')
+      svg.setAttribute('aria-hidden','true')
+      const path=document.createElementNS(ns,'path')
+      path.setAttribute('d',changes.map((v,k)=>v?'M'+k+' '+top+'v-'+v+'h1v'+v+'z':'').join(' '))
+      svg.append(path)
+      track.append(svg,document.createElement('i'))
+      const value=document.createElement('b')
+      track.onclick=e=>{
+        const box=track.getBoundingClientRect()
+        move(Math.min(n-1,Math.max(0,Math.floor(n*(e.clientX-box.left)/box.width))))
+      }
+      track.style.cursor='crosshair'
+      values.push(value)
+      row.append(label,track,value)
+      $('lanes').append(row)
+    })
+    function move(k){
+      $('scrub').value=k
+      $('moment').textContent='第 '+(k+1)+' / '+n+' 帧　·　'+(k/hz).toFixed(2)+' 秒'
+      $('lanes').style.setProperty('--cursor',100*(k+.5)/n+'%')
+      values.forEach((el,i)=>el.textContent=runs[i].changes[k]+' 像素')
+    }
+    $('scrub').max=n-1
+    $('scrub').oninput=e=>move(Number(e.target.value))
+    move(counts.indexOf(worst))
+  }
+  $('sequence').onchange=showSequence
+  showSequence()
+}
+</script>
+</body>
+</html>

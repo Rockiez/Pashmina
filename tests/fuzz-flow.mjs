@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 import { readFile,writeFile,mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { generator } from '../src/cashmere.js'
+import { generator } from '../materials/cashmere/cashmere.js'
 import { SOURCE_SECONDS } from '../src/timing.js'
-import { fuzzFlow,shortDelay,longDelay } from '../src/optics/fuzz-flow.js'
-import table from '../src/optics/fuzz-flow.json' with {type:'json'}
+import { fuzzFlow,shortDelay,longDelay } from '../materials/cashmere/optics/fuzz-flow.js'
+import table from '../materials/cashmere/optics/fuzz-flow.json' with {type:'json'}
 
 const dir=process.argv.find(v=>v.startsWith('--out='))?.slice(6)||
   join(tmpdir(),'pashmina-raywave','traces','fuzz')

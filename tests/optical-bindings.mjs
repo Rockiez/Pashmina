@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import { uniform } from 'three/tsl'
 import { writeFileSync, mkdirSync } from 'node:fs'
-import { createWeave } from '../src/weave.js'
-import { opticalSettings } from '../src/optics/config.js'
+import { createWeave } from '../materials/cashmere/weave.js'
+import { opticalSettings } from '../materials/cashmere/optics/config.js'
 import { NapTrace } from '../src/nap-trace.js'
 import { clothShell } from '../src/shell.js'
 import { selvedge } from '../src/selvedge.js'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 const recordPath=process.env.OPTICAL_SHADERS
 if(recordPath)mkdirSync(recordPath,{recursive:true})

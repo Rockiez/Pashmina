@@ -1,5 +1,5 @@
 import { BufferAttribute } from 'three/webgpu'
-import { LENGTH, WIDTH, MM } from './dimensions.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
 import { slackKernel } from './slack-kernel.js'
 
 // Estimate slack over a physical span. Measuring single links after the

@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os'
 import * as T from 'three/webgpu'
 import { float, vec3 } from 'three/tsl'
 import { fixture, buildShader } from './fuzz-fixture.mjs'
-import { LENGTH, WIDTH, MM } from '../src/dimensions.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
 import { poseAtTime, SOURCE_SECONDS, LOOP_SECONDS } from '../src/timing.js'
-import { lineMM, linePhase, FIBRE_MM } from '../src/optics/fuzz-lines.js'
-import { resolvedFuzz } from '../src/optics/fuzz-share.js'
-import velocity from '../src/optics/fuzz-flow.json' with {type:'json'}
-import fit from '../src/optics/fuzz-coefficients.json' with {type:'json'}
+import { lineMM, linePhase, FIBRE_MM } from '../materials/cashmere/optics/fuzz-lines.js'
+import { resolvedFuzz } from '../materials/cashmere/optics/fuzz-share.js'
+import velocity from '../materials/cashmere/optics/fuzz-flow.json' with {type:'json'}
+import fit from '../materials/cashmere/optics/fuzz-coefficients.json' with {type:'json'}
 
 const dir=process.argv.find(v=>v.startsWith('--out='))?.slice(6)||
   join(tmpdir(),'pashmina-raywave','traces','fuzz')

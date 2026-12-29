@@ -1,5 +1,6 @@
-import { createPashmina } from '../src/index.js'
-import { opticalSettings } from '../src/optics/config.js'
+import { createFabric } from '../engine/index.js'
+import { shawlDesign } from '../src/shawl-design.js'
+import { opticalSettings } from '../materials/cashmere/optics/config.js'
 import { OPENINGS, DETAILS } from '../src/lens.js'
 import { poseAtTime, presentationTime } from '../src/timing.js'
 import { createPicker } from '../src/pick.js'
@@ -175,7 +176,7 @@ function controls(player){
 async function start(){
   const observe=import.meta.env.DEV&&params.has('meter')?(await import('../tests/observe.js')).observe:undefined
   let current
-  const player=await createPashmina(stage,{
+  const player=await createFabric(stage,shawlDesign({
     motion:el('embedded-wind')?.textContent||undefined,
     compact:mobile,shot:shots[preset],color:colors[colour],autoplay,
     webgl:params.get('renderer')==='webgl',worker:enabled('worker'),
@@ -215,7 +216,7 @@ async function start(){
       document.body.classList.add('ready')
     },
     cacheWrite(status){document.body.dataset.textureWrite=status}
-  })
+  }))
   window.addEventListener('pagehide',e=>{if(!e.persisted)player.dispose()})
 }
 start().catch(error=>{

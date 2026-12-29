@@ -5,13 +5,13 @@ import {
   Fn, attribute, dot, float, fract, mix, positionGeometry, smoothstep, texture,
   varyingProperty, vec2, vec3, vec4
 } from 'three/tsl'
-import { LENGTH, WIDTH, MM } from './dimensions.js'
-import { generator } from './cashmere.js'
+import { LENGTH, WIDTH, MM } from '../materials/cashmere/dimensions.js'
+import { generator } from '../materials/cashmere/cashmere.js'
 import { atKnot } from './knit-atlas.js'
-import { airflow } from './optics/fuzz-flow.js'
-import { tuftMotion } from './optics/tuft-motion.js'
-import { fuzzPixelMM } from './optics/fuzz-share.js'
-import { tipFade,tipLimit } from './optics/fuzz-lines.js'
+import { airflow } from '../materials/cashmere/optics/fuzz-flow.js'
+import { tuftMotion } from '../materials/cashmere/optics/tuft-motion.js'
+import { fuzzPixelMM } from '../materials/cashmere/optics/fuzz-share.js'
+import { tipFade,tipLimit } from '../materials/cashmere/optics/fuzz-lines.js'
 
 // One instance covers part of a triangle. Several bent fibres fan out
 // from each tuft. Rest-space seeds are independent of the visible list.

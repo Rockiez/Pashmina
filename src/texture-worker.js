@@ -1,4 +1,4 @@
-import { cashmerePixels, groomField } from './spun-data.js'
+import { cashmerePixels, groomField } from '../materials/cashmere/spun-data.js'
 import { readTextureRecord, writeTextureRecord } from './texture-cache-store.js'
 import { imageDigest, slots } from './texture-record.js'
 

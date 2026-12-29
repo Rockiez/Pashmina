@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
 import { positionView, uv, vec2, vec3 } from 'three/tsl'
-import { SEGMENT_MM, WAVE_LAST } from '../src/optics/wave-data.js'
-import { waveGains } from '../src/optics/wave-noise.js'
+import { SEGMENT_MM, WAVE_LAST } from '../materials/cashmere/optics/wave-data.js'
+import { waveGains } from '../materials/cashmere/optics/wave-noise.js'
 import { plyResponse } from './ply-cpu.mjs'
 
 import { width,full,tile,levels,mean,std,percentile,maxAbs,stats,tau,dot,unit,normal,frac,

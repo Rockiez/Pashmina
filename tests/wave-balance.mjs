@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { DataUtils } from 'three/webgpu'
-import table from '../src/optics/balance-table.json' with { type:'json' }
-import { plyLayout } from '../src/optics/ply-data.js'
+import table from '../materials/cashmere/optics/balance-table.json' with { type:'json' }
+import { plyLayout } from '../materials/cashmere/optics/ply-data.js'
 import fixture from './ply-fixture.json' with { type:'json' }
 import { plyResponse } from './ply-cpu.mjs'
 import { address, contrast, reading, memory, mean, percentile, maxAbs, tau } from './wave-cpu.mjs'

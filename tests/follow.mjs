@@ -4,7 +4,7 @@ import { CatmullRomCurve3, BufferAttribute, Mesh, PerspectiveCamera, PlaneGeomet
 import { Lens, DETAILS } from '../src/lens.js'
 import { poseAtTime, presentationTime } from '../src/timing.js'
 import { border } from '../src/border.js'
-import { MM } from '../src/dimensions.js'
+import { MM } from '../materials/cashmere/dimensions.js'
 
 const wasm=readFileSync(new URL('../public/wind.wasm',import.meta.url))
 const api=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Flight aborted')}}})).instance.exports

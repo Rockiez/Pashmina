@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import { writeFileSync } from 'node:fs'
-import { loftMap } from '../src/loft.js'
-import { LENGTH,WIDTH } from '../src/dimensions.js'
+import { loftMap } from '../materials/cashmere/loft.js'
+import { LENGTH,WIDTH } from '../materials/cashmere/dimensions.js'
 import { clothShell } from '../src/shell.js'
-import { medium,vertical,horizontal,layers,depthMM as D,reversal } from '../src/optics/transport.js'
-import { palette } from '../src/optics/pigments.js'
+import { medium,vertical,horizontal,layers,depthMM as D,reversal } from '../materials/cashmere/optics/transport.js'
+import { palette } from '../materials/cashmere/optics/pigments.js'
 import { launch,stratify } from './optical-photons.mjs'
 
 // One layer = one entry. Raycast the real shell triangles on both sides.

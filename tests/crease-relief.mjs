@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict'
 import { BufferAttribute, BufferGeometry } from 'three/webgpu'
 import { projectedSlack,attachSlack } from '../src/crease-weights.js'
-import { creaseField,creasedVariation } from '../src/optics/crease-relief.js'
-import { LENGTH,WIDTH } from '../src/dimensions.js'
-import { filtered } from '../src/cashmere.js'
+import { creaseField,creasedVariation } from '../materials/cashmere/optics/crease-relief.js'
+import { LENGTH,WIDTH } from '../materials/cashmere/dimensions.js'
+import { filtered } from '../materials/cashmere/cashmere.js'
 
 for(const [nx,ny] of [[216,104],[144,72]]){
   const N=(nx+1)*(ny+1)

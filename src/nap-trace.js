@@ -1,5 +1,5 @@
 import { ByteType, DataTexture, LinearFilter, RGBAFormat } from 'three/webgpu'
-import { LENGTH, WIDTH } from './dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 const cols = 256, rows = Math.round(cols * WIDTH / LENGTH)
 const du = LENGTH / cols, dv = WIDTH / rows

@@ -1,8 +1,8 @@
-import { dot, float, select, vec2, vec3, vec4 } from 'three/tsl'
+import { attribute, dot, float, select, vec2, vec3, vec4 } from 'three/tsl'
 import { LENGTH,WIDTH,MM } from '../dimensions.js'
 import { tuftMotion } from './tuft-motion.js'
-import { weights } from '../nap-curve.js'
-import { frequency, longDelay, shortDelay } from './fuzz-flow.js'
+import { weights } from '../../../engine/optics/curve.js'
+import { airflow, frequency, longDelay, shortDelay } from './fuzz-flow.js'
 
 // Inextensibility is defined on the actual line segments seen by the
 // rasterizer, not the straight reach from root to tip. Each segment is
@@ -132,4 +132,34 @@ export function bendTurn({direction,t,angle,amplitude,heading,curl,span,steps,..
   const deriv=vec3(slope,theta.cos().mul(angle).mul(height))
   fibreDirection(direction,pressure,deriv,tangent,across,normal)
   return vec3(xy,theta.sin().mul(height)).mul(span.mul(before).div(after.max(1e-8)))
+}
+
+export function deflect(rest,t,lean,clock,root,tangent,across,n,smooth,
+  seed=attribute('napFlutter','vec2')) {
+  const reach=rest.length(), pressure=lean.length().min(1)
+  let drag=lean.mul(.36), lift=pressure.mul(-.65).add(1)
+  if(clock){
+    const air=airflow(root,clock)
+    const speed=air.length(), vn=dot(air,n)
+    const load=vn.mul(vn.abs()).div(vn.mul(vn).add(5))
+    // The pile shares a broad current. Individual tips turn under a
+    // smaller, delayed eddy. A pressed lock is sheltered from the wind.
+    const wave=clock.x.mul(19).add(seed.x).sub(root.y.mul(3.4)).sub(t.mul(.48))
+    const flutter=wave.sin().add(clock.x.mul(31).sub(seed.x.mul(2)).cos().mul(.42))
+    const free=seed.y.mul(pressure.oneMinus()).mul(t)
+    const stream=vec2(dot(air,tangent),dot(air,across)).mul(.021).div(speed.mul(.18).add(1))
+    const ripple=vec2(wave.cos(),flutter).mul(speed.min(4)).mul(.0075)
+    drag=drag.add(stream.add(ripple).mul(free))
+    lift=lift.mul(load.mul(rest.z.sign()).mul(.19).add(flutter.mul(.062)).mul(free).add(1))
+  }
+  // A very shallow end can meet a rising neighbour at a crease. Estimate
+  // the change of plane from the averaged normal. Limit the clearance to
+  // four fibre diameters and let the brush compress it with the pile.
+  const side=rest.z.sign()
+  const slope=dot(rest.xy,vec2(dot(smooth,tangent),dot(smooth,across)))
+  const clearance=slope.mul(side).mul(-2).sub(rest.z.abs()).clamp(0,.00024)
+  const bent=vec3(rest.xy.add(drag.mul(reach).mul(t)),rest.z.add(side.mul(clearance)).mul(lift))
+  // A stroke changes the angle, never the reach. The zero root stays
+  // exactly at the barycentric attachment, including on the reverse skin.
+  return bent.mul(reach.div(bent.length().max(1e-9)))
 }

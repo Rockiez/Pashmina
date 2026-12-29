@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { CAMERA_DISTANCE } from '../src/dimensions.js'
+import { CAMERA_DISTANCE } from '../materials/cashmere/dimensions.js'
 import { pixelsPerUnit as unit } from './air-poses.mjs'
 import { centreX, centreY, track } from './travel.mjs'
 

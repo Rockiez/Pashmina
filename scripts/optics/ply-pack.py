@@ -188,7 +188,7 @@ def main():
     p.add_argument('--table', type=Path, help='Override JSON destination, e.g. for a reproducibility run')
     args = p.parse_args()
     atlas, spec = pack(args.out, args.profile)
-    dst = args.table or (ROOT/'src/optics/ply-table.json' if args.profile == 'full'
+    dst = args.table or (ROOT/'materials/cashmere/optics/ply-table.json' if args.profile == 'full'
                          else args.out/'smoke-ply-table.json')
     write_table(atlas, spec, dst)
     np.savez(args.out/(args.profile+'-atlas.npz'), atlas=atlas, metadata=json.dumps(spec))

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { Color, Mesh, PlaneGeometry, Vector3 } from 'three/webgpu'
 import { uniform } from 'three/tsl'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 import { NapTrace } from '../src/nap-trace.js'
-import { createWeave } from '../src/weave.js'
+import { createWeave } from '../materials/cashmere/weave.js'
 import { Brush } from '../src/brush.js'
 
 const trace = new NapTrace()

@@ -1,7 +1,7 @@
 import { turn } from './studio.js'
 import { HemRig } from './hem-rig.js'
 import { SOURCE_SECONDS } from './timing.js'
-import { CAMERA_DISTANCE as distance, MM } from './dimensions.js'
+import { CAMERA_DISTANCE as distance, MM } from '../materials/cashmere/dimensions.js'
 import { MathUtils, Vector3 } from 'three/webgpu'
 
 export const WIDE_HEIGHT=8.98

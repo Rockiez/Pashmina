@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { DataUtils } from 'three/webgpu'
 import { slabMass,depthMM as D,medium,vertical,horizontal,reversePort,conditional,
-  reversal,layers,finitePath,tileSize as n,absorptionExtent,reverseExtent } from '../src/optics/transport.js'
-import { targets,palette } from '../src/optics/pigments.js'
-import table from '../src/optics/layer-table.json' with {type:'json'}
+  reversal,layers,finitePath,tileSize as n,absorptionExtent,reverseExtent } from '../materials/cashmere/optics/transport.js'
+import { targets,palette } from '../materials/cashmere/optics/pigments.js'
+import table from '../materials/cashmere/optics/layer-table.json' with {type:'json'}
 import { launch,stratify,uniformSamples } from './optical-photons.mjs'
 const N=120000,seed=120159,stats=[],rng=uniformSamples(seed)
 function equal(a,b,tol=2e-11){

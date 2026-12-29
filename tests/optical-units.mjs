@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import {DataUtils} from 'three/webgpu'
-import {COURSES,SAMPLES,yarnHeights} from '../src/yarn-relief.js'
-import {pitch,yarnCoordinates} from '../src/optics/yarn-frame.js'
-import {opticalAtlas,GAUGE,ATLAS_WIDTH} from '../src/optics/optical-atlas.js'
-import {MM,LENGTH,WIDTH} from '../src/dimensions.js'
-import {measureLoft,loftMap,THICKNESS} from '../src/loft.js'
+import {COURSES,SAMPLES,yarnHeights} from '../materials/cashmere/yarn-relief.js'
+import {pitch,yarnCoordinates} from '../materials/cashmere/optics/yarn-frame.js'
+import {opticalAtlas,GAUGE,ATLAS_WIDTH} from '../materials/cashmere/optics/optical-atlas.js'
+import {MM,LENGTH,WIDTH} from '../materials/cashmere/dimensions.js'
+import {measureLoft,loftMap,THICKNESS} from '../materials/cashmere/loft.js'
 const close=(a,b,t=1e-8)=>assert(Math.abs(a-b)<t,[a,b,t].join(' '))
 assert.equal(MM,250)
 close(LENGTH*MM,2137.5)

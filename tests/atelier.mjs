@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { Vector3, PerspectiveCamera } from 'three/webgpu'
-import { opticalSettings, chooseOptics } from '../src/optics/config.js'
-import { makeReturnKernel, surroundLayers } from '../src/optics/bounce.js'
-import { coveLight, wallLight, wallProjection } from '../src/optics/surround.js'
-import { apertureMap, flaggedSlit, shaft, lightFrame, shaftFrame } from '../src/aperture.js'
+import { opticalSettings, chooseOptics } from '../materials/cashmere/optics/config.js'
+import { makeReturnKernel, surroundLayers } from '../materials/cashmere/optics/bounce.js'
+import { coveLight, wallLight, wallProjection } from '../materials/cashmere/optics/surround.js'
+import { apertureMap, flaggedSlit, shaft, lightFrame, shaftFrame } from '../materials/cashmere/aperture.js'
 import { reliefPairs, reliefSettings } from './relief-pairs.js'
 import { pairQuery } from './optical-pairs.js'
 

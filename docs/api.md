@@ -2,7 +2,25 @@
 
 [Running example](https://rockiez.github.io/Pashmina/examples/minimal/) · [Example source](../examples/minimal/index.html) · [Types](../index.d.ts) · [Back to README](../README.md)
 
-## Install
+The [fabric API](fabric.md) mounts both the complete artwork and imported meshes. The camera and timeline below belong to the shawl design.
+
+## Run the complete design
+
+Build this checkout with `npm run engine`. Serve the matching `fabric.js`, `cashmere.js` and `shawl.js` modules together. For a bundler, install the tarball produced by `npm run pack:preview` and use the corresponding `@rockiez/pashmina/fabric` and `@rockiez/pashmina/shawl` imports.
+
+```js
+import { createFabric } from './lib/fabric.js'
+import { shawlDesign, LOOP_SECONDS } from './lib/shawl.js'
+
+const options = shawlDesign({ shot: 'gust', autoplay: false, hemMM: 15 })
+const film = await createFabric(document.querySelector('#textile'), options)
+film.seek(LOOP_SECONDS / 4)
+film.play()
+```
+
+The package root keeps `createPashmina(canvas, options)` as a convenience function for this mount. The gallery calls `createFabric` directly. Both return the same controller. For a different material on the editable shawl, use [`createShawlModel`](fabric.md#reuse-the-editable-shawl-mesh).
+
+## Install the original release
 
 For a plain web page, download [the browser module](https://rockiez.github.io/Pashmina/lib/pashmina.js) and serve it with your application. For a bundler, install the versioned [release archive](https://github.com/Rockiez/Pashmina/releases/tag/v0.1.0).
 
@@ -88,4 +106,4 @@ The player reads the mask during initialization to derive yarn relief and thickn
 
 Use HTTPS or localhost. Sites with a content security policy need to allow the module, WebAssembly compilation, blob workers and fetching the embedded `data:` payload. The downloadable offline pages include their own code and resources. The separate ES module is intended for normal web serving.
 
-The browser bundle is about 10.5 MB uncompressed. A single file keeps embedding independent of asset paths. The gallery instead loads its wind module separately. See [architecture](architecture.md) and [verification](verification.md).
+The drop-in file is about 10.5 MB uncompressed and includes its motion module. Use the split modules when a page also imports other fabrics, so the page can share one copy of Three.js. The gallery loads its wind module separately. See [architecture](architecture.md) and [verification](verification.md).

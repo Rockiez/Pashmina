@@ -1,5 +1,6 @@
+import { drawCrossings, entryProxy } from '../../engine/optics/crossings.js'
 import {
-  DoubleSide, FrontSide, HalfFloatType, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, OrthographicCamera,
+  DoubleSide, HalfFloatType, LinearMipmapLinearFilter, MeshBasicNodeMaterial, OrthographicCamera,
   RenderTarget, Scene, Vector3
 } from 'three/webgpu'
 import { rearAperture } from './aperture.js'
@@ -63,37 +64,15 @@ export function backWindow(axis,dye,density,mobile,post={},transmission=null,ate
   })()
 
   let proxy
+  const passes=[pass,peeled], targets=[target,second]
   function render(renderer,cloth){
     if(!proxy){
-      // Only outward-facing entries cast shadows. The reverse skin of
-      // a single layer can never be the next blocker of that layer.
-      const coat=cloth.userData.coat
-      if(coat?.fine)pass.side=peeled.side=FrontSide
-      if(coat?.gpu)for(const mat of [pass,peeled])coat.gpu.apply(mat)
-      proxy=new Mesh(coat?.fine?coat.mesh.geometry:cloth.geometry,pass)
-      proxy.frustumCulled=false
+      proxy=entryProxy(cloth,passes)
       scene.add(proxy)
     }
     proxy.quaternion.copy(cloth.quaternion)
-    // Three r188's GL backend auto-builds mip levels before it resolves
-    // MSAA. Rebuild after the resolve, or penumbra sizing lags a frame
-    // and a paused first view differs from an identical later view.
-    const manual=renderer.backend.isWebGLBackend===true
-    target.texture.mipmapsAutoUpdate=!manual
-    second.texture.mipmapsAutoUpdate=!manual
-    const saved=renderer.getRenderTarget()
-    proxy.material=pass
-    scene.name=target.texture.name
-    renderer.setRenderTarget(target)
-    renderer.render(scene,eye)
-    renderer.setRenderTarget(saved)
-    if(manual)renderer.backend.generateMipmaps(target.texture)
-    proxy.material=peeled
-    scene.name=second.texture.name
-    renderer.setRenderTarget(second)
-    renderer.render(scene,eye)
-    renderer.setRenderTarget(saved)
-    if(manual)renderer.backend.generateMipmaps(second.texture)
+    proxy.scale.copy(cloth.scale)
+    drawCrossings(renderer,scene,eye,proxy,passes,targets,true)
   }
   function dispose(){
     second.dispose()

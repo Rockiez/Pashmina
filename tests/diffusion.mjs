@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 
 const {instance:{exports:api}}=await WebAssembly.instantiate(
   await readFile(process.argv[2]??new URL('../public/wind.wasm',import.meta.url)),

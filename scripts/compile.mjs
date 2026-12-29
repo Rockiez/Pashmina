@@ -2,7 +2,7 @@ import { updraftSpeed } from '../src/wind-profile.js'
 import { register } from './registration.mjs'
 import { updraft } from './updraft.mjs'
 import { steer } from './envelope.mjs'
-import { LENGTH, WIDTH } from '../src/dimensions.js'
+import { LENGTH, WIDTH } from '../materials/cashmere/dimensions.js'
 import { attract } from './air-poses.mjs'
 import { travel } from './travel.mjs'
 import asc from 'assemblyscript/asc'
@@ -51,7 +51,7 @@ async function choreography() {
     .update(await readFile(new URL('./updraft.mjs',import.meta.url)))
     .update(await readFile(new URL('../src/wind-profile.js',import.meta.url)))
     .update(await readFile(new URL('./travel.mjs',import.meta.url)))
-    .update(await readFile(new URL('../src/dimensions.js',import.meta.url)))
+    .update(await readFile(new URL('../materials/cashmere/dimensions.js',import.meta.url)))
     .update(await readFile(new URL('../docs/air-fountain.csv',import.meta.url))).digest('hex')
   const file = folder+'/'+key+'.bin'
   const {instance:{exports:cloth}} = await WebAssembly.instantiate(solver, {

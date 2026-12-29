@@ -6,8 +6,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { DataUtils } from 'three/webgpu'
-import table from '../src/optics/average-table.json' with {type:'json'}
-import { prepareAtlas,opticalAtlas,ATLAS_WIDTH } from '../src/optics/optical-atlas.js'
+import table from '../materials/cashmere/optics/average-table.json' with {type:'json'}
+import { prepareAtlas,opticalAtlas,ATLAS_WIDTH } from '../materials/cashmere/optics/optical-atlas.js'
 import { directionSample,pairFromSamples } from './ply-balanced.mjs'
 
 const {nt,na,radius,weights,w,h}=table

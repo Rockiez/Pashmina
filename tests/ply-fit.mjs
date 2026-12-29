@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { DataUtils } from 'three/webgpu'
-import { plyAtlas,plyLayout } from '../src/optics/ply-data.js'
+import { plyAtlas,plyLayout } from '../materials/cashmere/optics/ply-data.js'
 import { plyResponse,plySampler } from './ply-cpu.mjs'
 import { raySlice } from './ply-rays.mjs'
 import fixture from './ply-fixture.json' with { type:'json' }

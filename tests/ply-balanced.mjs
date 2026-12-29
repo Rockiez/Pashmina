@@ -1,8 +1,8 @@
-// CPU mirror of src/optics/balanced-directions.js pairDirection. All table
+// CPU mirror of materials/cashmere/optics/balanced-directions.js pairDirection. All table
 // entries are the shipped half floats. Arithmetic after lookup is JS double.
 import { DataUtils } from 'three/webgpu'
-import table from '../src/optics/balance-table.json' with {type:'json'}
-import { plyLayout } from '../src/optics/ply-data.js'
+import table from '../materials/cashmere/optics/balance-table.json' with {type:'json'}
+import { plyLayout } from '../materials/cashmere/optics/ply-data.js'
 import { plyResponse } from './ply-cpu.mjs'
 
 const {nt,na,nh,w}=table

@@ -1,7 +1,7 @@
 // node tests/clearance.mjs --wasm public/wind.wasm --mesh both --frames 180
 // Add --shell to include both offset skins and the curved binding.
 import { BufferAttribute, Mesh, PlaneGeometry } from 'three/webgpu'
-import { loftMap } from '../src/loft.js'
+import { loftMap } from '../materials/cashmere/loft.js'
 import { clothShell } from '../src/shell.js'
 // For a closer look: --mesh mobile --start 3 --end 5 --frames 120
 import { pressurePath } from './air-path.mjs'

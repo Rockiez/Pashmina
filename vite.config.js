@@ -8,8 +8,8 @@ import { resolve } from 'node:path'
 const root=fileURLToPath(new URL('.',import.meta.url))
 export function textureVersion(base=root,watch=()=>{}){
   const hash=createHash('sha256')
-  const files=readdirSync(resolve(base,'src'),{recursive:true})
-    .filter(f=>/\.(js|json)$/.test(f)).map(f=>'src/'+f.replaceAll('\\','/')).sort()
+  const files=['src','engine','materials/cashmere'].flatMap(dir=>readdirSync(resolve(base,dir),{recursive:true})
+    .filter(f=>/\.(js|json)$/.test(f)).map(f=>dir+'/'+f.replaceAll('\\','/'))).sort()
   for(const name of [...files,'package-lock.json']){
     const file=resolve(base,name)
     watch(file)

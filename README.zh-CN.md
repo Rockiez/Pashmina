@@ -24,6 +24,39 @@
 
 左右方向键切换镜头，空格键暂停。滚轮或双指调整远近。系统开启“减少动态效果”时，演示会从静止画面开始。
 
+## 接入织物引擎
+
+[《风的形状》](demo/main.js)使用 [`createFabric`](engine/renderer.js) 绘制。单页提供[原绒白](https://rockiez.github.io/Pashmina/?color=ivory)、[茜草红](https://rockiez.github.io/Pashmina/?color=red)和[藏青蓝](https://rockiez.github.io/Pashmina/?color=blue)。点右下角的色钮可在当前镜头中换色。
+
+引擎支持传入自己的 OBJ 或 GLB 模型。只提供原作羊绒，其他材质可通过[接口](docs/fabric.md#material-interface)自行定义。
+
+下面的例子使用有开放边界的单层裁片。`hem` 指定卷边半径，单位为毫米。
+
+```js
+import { createFabric, loadFabricModel } from './lib/fabric.js'
+import { cashmere } from './lib/cashmere.js'
+
+const { mesh, clips } = await loadFabricModel(file)
+const cloth = await createFabric(canvas, {
+  mesh, motion: clips[0], material: cashmere(),
+  shell: { hem: .86 }, fringe: { boundary: 0, lengthMM: 25 }
+})
+cloth.track(cloth.rim(0, 0))
+```
+
+要看《风的形状》的完整纹样、动作和镜头，在另一张画布上挂载披肩设计。
+
+```js
+import { createFabric } from './lib/fabric.js'
+import { shawlDesign } from './lib/shawl.js'
+
+const film = await createFabric(canvas, shawlDesign({ hemMM: 15 }))
+```
+
+[引擎研究与实测](docs/fabric-engine.zh-CN.md) · [接口与示例](docs/fabric.md) · [单页源码](demo/main.js) · [类型声明](fabric.d.ts)
+
+通用入口可从当前源码构建。[v0.1.0 离线包](https://github.com/Rockiez/Pashmina/releases/tag/v0.1.0)保留供[画质对照](docs/verification.md#three-colour-page-against-v010)。
+
 ## 在自己的页面里使用
 
 把 [pashmina.js](https://rockiez.github.io/Pashmina/lib/pashmina.js) 保存到 HTML 同一目录，通过 HTTPS 或 localhost 打开。这个 ES 模块已包含 Three.js、Worker、WebAssembly 和光学数据。
@@ -55,19 +88,21 @@ npm ci
 npm run dev
 ```
 
-第一次构建会在本机拟合布料运动，可能需要几分钟。后续构建会复用拟合结果。`npm run engine` 单独构建引擎，`npm run build` 同时生成引擎、演示站和六个离线页面。也可以直接[下载已构建的版本](https://github.com/Rockiez/Pashmina/releases/latest)。
+只需通用入口时运行 `npm run fabric`，无需拟合披肩。`npm run fabric:cashmere` 单独构建核心与羊绒材质。`npm run engine` 构建全部模块，首次拟合可能需要几分钟。`npm run build` 还会生成演示站和离线文件，直接打开 `dist/Pashmina.html` 就能在断网时观看三色披肩。也可以直接[下载已构建的版本](https://github.com/Rockiez/Pashmina/releases/latest)。
 
 ## 代码分工
 
 | 模块 | 负责的内容 |
 | --- | --- |
-| [引擎](src/index.js) | 画布生命周期、局部交互、镜头、运动和渲染 |
+| [通用织物引擎](engine/index.js) | 三角网格、运动、接触、双层壳体、卷边、流苏和多层遮挡 |
+| [披肩模型](src/shawl-model.js) | 将原作的中心网格与三段动作提供给通用入口 |
+| [披肩设计](src/shawl-design.js) | 嵌花、毛束分布、动作节奏和跟拍镜头 |
 | [运动内核](assembly) | 布料约束拟合、WebAssembly 回放、表面应变和光照 |
-| [织物光学](src/optics) | 纱线方向、分层反射与透射、绒毛覆盖和滤波 |
+| [羊绒材质](materials/cashmere) | 纱线方向、分层反射与透射、绒毛覆盖、逆光和景深 |
 | [作品《风的形状》](demo) | 色彩、中文排版、镜头编排、导航与分享链接 |
 | [实时对照](https://rockiez.github.io/Pashmina/tests/optical-comparison.html) | 两组同机位视图、可拖动分隔线、差值图和亮度采样 |
 
-首版提供一条已拟合的披肩和三种运动镜头，可以更换织纹、染色、播放位置和取景。当前不支持导入任意服装网格或模拟成衣缝制。
+运动期间需保持顶点与三角形连接关系不变。双层壳体要求裁片三角面绕序一致。原作的嵌花、精修毛束和镜头编排随披肩设计加载。当前版本不做成衣缝制、碰撞或动态拓扑。
 
 [架构与研究出处](docs/architecture.md) · [复现与测试](docs/verification.md) · [参与开发](CONTRIBUTING.md) · [构建状态](https://github.com/Rockiez/Pashmina/actions/workflows/pages.yml)
 

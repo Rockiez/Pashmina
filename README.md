@@ -24,6 +24,37 @@
 
 Use **←** and **→** to change shots, **Space** to pause, and the wheel or pinch gesture to change the framing. The gallery honours reduced motion.
 
+## Use the fabric engine
+
+The [single-page shawl](demo/main.js) uses [`createFabric`](engine/renderer.js). Switch between [ivory](https://rockiez.github.io/Pashmina/?color=ivory), [madder red](https://rockiez.github.io/Pashmina/?color=red) and [deep blue](https://rockiez.github.io/Pashmina/?color=blue) without changing the current shot.
+
+The engine also accepts your own OBJ or GLB. Cashmere is the only supplied finish. For another textile, pass your own data through the [material interface](docs/fabric.md#material-interface).
+
+This example expects an open cloth panel. The hem radius and fringe length are in millimetres.
+
+```js
+import { createFabric, loadFabricModel } from './lib/fabric.js'
+import { cashmere } from './lib/cashmere.js'
+
+const { mesh, clips } = await loadFabricModel(file)
+const cloth = await createFabric(canvas, {
+  mesh, motion: clips[0], material: cashmere(),
+  shell: { hem: .86 }, fringe: { boundary: 0, lengthMM: 25 }
+})
+cloth.track(cloth.rim(0, 0))
+```
+
+To play the complete artwork with its inlay, motion and camera cues, mount the shawl design on a fresh canvas.
+
+```js
+import { createFabric } from './lib/fabric.js'
+import { shawlDesign } from './lib/shawl.js'
+
+const film = await createFabric(canvas, shawlDesign({ hemMM: 15 }))
+```
+
+See the [fabric API](docs/fabric.md) for custom weaves, optical layers, motion caches and wind simulation. Build this checkout for the split modules. The [v0.1.0 archive](https://github.com/Rockiez/Pashmina/releases/tag/v0.1.0) remains available for [visual comparison](docs/verification.md#three-colour-page-against-v010).
+
 ## Add a canvas
 
 Save [pashmina.js](https://rockiez.github.io/Pashmina/lib/pashmina.js) next to this HTML and serve the directory over HTTPS or localhost. The ES module includes Three.js, workers, WebAssembly and the optical tables.
@@ -55,19 +86,21 @@ npm ci
 npm run dev
 ```
 
-The first build fits the drape locally and can take several minutes. Later builds reuse the fit. Run `npm run engine` for the standalone module or `npm run build` for the module, site and six offline pages. [Download a prebuilt version](https://github.com/Rockiez/Pashmina/releases/latest) to skip the build.
+The first build fits the drape locally and can take several minutes. Later builds reuse the fit. Build the standalone fabric entry with `npm run fabric`. It skips motion fitting. To include the optional photographic finish without building the film, run `npm run fabric:cashmere`. Use `npm run engine` for all modules, or `npm run build` for the modules, site and offline files. Open `dist/Pashmina.html` for the three-colour artwork. [Download a prebuilt version](https://github.com/Rockiez/Pashmina/releases/latest) to skip the build.
 
 ## Inside the renderer
 
 | Area | Responsibility |
 | --- | --- |
-| [Engine](src/index.js) | Canvas lifecycle, portable input, camera, simulation and rendering |
+| [Fabric engine](engine/index.js) | Triangle meshes, motion, touch, two skins, rolled edges, fringe and visibility |
+| [Shawl model](src/shawl-model.js) | Optional centre mesh and three motion clips for the fabric engine |
+| [Shawl design](src/shawl-design.js) | Inlay, groom, motion timing and shot composition |
 | [Motion](assembly) | Constrained drape fitting, WebAssembly playback, surface strain and lighting |
-| [Optics](src/optics) | Yarn direction, layered reflection and transmission, fibre coverage and filtering |
+| [Cashmere](materials/cashmere) | Directional yarn scattering, pile coverage, backlight and focus |
 | [Shawl study](demo) | Art direction, colour choices, Chinese typography, controls and shareable shots |
 | [Comparison viewer](https://rockiez.github.io/Pashmina/tests/optical-comparison.html) | Synchronized views with a draggable divider, difference images and probes |
 
-The first release ships one drape with three camera and motion presets. You can change the yarn pattern, dye, timing and framing. Arbitrary garment import and general-purpose sewing simulation are outside this release.
+Clips need fixed topology. Closed skins require consistently wound panels. The inlay, groom and shot timings travel with the shawl design. Garment sewing, collision handling and topology changes remain out of scope.
 
 [Architecture and references](docs/architecture.md) · [Reproduction and tests](docs/verification.md) · [Contributing](CONTRIBUTING.md) · [Build status](https://github.com/Rockiez/Pashmina/actions/workflows/pages.yml)
 

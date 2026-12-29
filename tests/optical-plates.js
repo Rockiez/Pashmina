@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import { screenUV,vec2,vec3,vec4 } from 'three/tsl'
-import { rendererLimits,chooseOptics } from '../src/optics/config.js'
-import { diffractionKernel,diffractedWindow } from '../src/optics/diffraction-kernel.js'
+import { rendererLimits,chooseOptics } from '../materials/cashmere/optics/config.js'
+import { diffractionKernel,diffractedWindow } from '../materials/cashmere/optics/diffraction-kernel.js'
 import { disk, comparePly } from './optical-disk.js'
 
 function nearest(w,h,x,y,t,field){

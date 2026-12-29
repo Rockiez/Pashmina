@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import * as T from 'three/webgpu'
-import {LENGTH,WIDTH} from '../src/dimensions.js'
-import {MM,THICKNESS,ENDS,PICKS,loftMap} from '../src/loft.js'
+import {LENGTH,WIDTH} from '../materials/cashmere/dimensions.js'
+import {MM,THICKNESS,ENDS,PICKS,loftMap} from '../materials/cashmere/loft.js'
 import {nap} from '../src/fringe.js'
 import {clothShell} from '../src/shell.js'
 
