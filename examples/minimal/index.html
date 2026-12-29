@@ -9,6 +9,7 @@
   * { box-sizing: border-box }
   body { background: #f6f3ef; color: #30251e; margin: auto; max-width: 90rem; padding: 4vw; font: 1rem/1.5 system-ui }
   header, footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1em; padding: .8rem 0 }
+  nav { display: flex; gap: 1em }
   h1 { font: 400 clamp(1.6rem,4vw,3.5rem) Georgia,serif; letter-spacing: -.04em; margin: 0 auto 0 0 }
   a, button { font: inherit; color: inherit; text-underline-offset: 4px }
   button { background: transparent; border: 1px solid #958277; border-radius: 2em; padding: .45em 1em; cursor: pointer }
@@ -18,8 +19,10 @@
 </style>
 <header>
   <h1>Madder on cashmere</h1>
-  <a href="../../">Shawl study</a>
-  <a href="https://github.com/Rockiez/Pashmina/blob/main/examples/minimal/index.html">Source</a>
+  <nav aria-label="Example links">
+    <a href="../../">Shawl study</a>
+    <a href="https://github.com/Rockiez/Pashmina/blob/main/examples/minimal/index.html">Source</a>
+  </nav>
 </header>
 <canvas aria-label="A red shawl lifting in the light. Brush the cloth or scroll to zoom."></canvas>
 <footer>

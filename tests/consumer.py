@@ -123,7 +123,15 @@ def examples(page, url):
     assert page.locator('#hem').inner_text() == 'Leave hem'
     page.click('#hem')
     page.click('#toggle')
-    print('Example controls and reduced motion passed', flush=True)
+    original = page.viewport_size
+    for width in (320, 390, 760):
+        page.set_viewport_size({'width': width, 'height': 844})
+        positions = page.locator('header a').evaluate_all(
+            'links => links.map(link => link.getBoundingClientRect().top)')
+        assert len(positions) == 2 and positions[0] == positions[1], (width, positions)
+        assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    page.set_viewport_size(original)
+    print('Example controls, narrow layouts and reduced motion passed', flush=True)
     for query, api in [('?sample=fly&mm=15&play=1', 'WebGPU'), ('?renderer=webgl', 'WebGL 2')]:
         page.goto(url + query)
         page.wait_for_selector('body.ready #stage')
