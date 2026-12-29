@@ -1,0 +1,5 @@
+# Tested on CPython 3.12.12 (Windows x64). Offline generation only.
+numpy==2.5.5
+scipy==1.18.1
+numba==0.68.1
+llvmlite==0.50.0

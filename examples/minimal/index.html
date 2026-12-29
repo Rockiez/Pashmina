@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ef">
+<link rel="icon" href="data:,">
+<title>One canvas · Pashmina</title>
+<style>
+  * { box-sizing: border-box }
+  body { background: #f6f3ef; color: #30251e; margin: auto; max-width: 90rem; padding: 4vw; font: 1rem/1.5 system-ui }
+  header, footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1em; padding: .8rem 0 }
+  h1 { font: 400 clamp(1.6rem,4vw,3.5rem) Georgia,serif; letter-spacing: -.04em; margin: 0 auto 0 0 }
+  a, button { font: inherit; color: inherit; text-underline-offset: 4px }
+  button { background: transparent; border: 1px solid #958277; border-radius: 2em; padding: .45em 1em; cursor: pointer }
+  button:hover:not(:disabled) { color: white; background: #462d22 }
+  canvas { display: block; width: 100%; height: 62svh; touch-action: none; background: #d8c9ba }
+  output { margin-right: auto; font-size: .85rem }
+</style>
+<header>
+  <h1>Madder on cashmere</h1>
+  <a href="../../">Shawl study</a>
+  <a href="https://github.com/Rockiez/Pashmina/blob/main/examples/minimal/index.html">Source</a>
+</header>
+<canvas aria-label="A red shawl lifting in the light. Brush the cloth or scroll to zoom."></canvas>
+<footer>
+  <output>Preparing the yarns…</output>
+  <button disabled id="hem">Follow hem</button>
+  <button disabled id="toggle">Play</button>
+</footer>
+<script type="module">
+  const canvas = document.querySelector('canvas')
+  const output = document.querySelector('output')
+  const toggle = document.querySelector('#toggle')
+  const hem = document.querySelector('#hem')
+  try {
+    const { createPashmina } = await import('../../lib/pashmina.js')
+    const player = await createPashmina(canvas, {
+      shot: 'gust', color: '#a4513f',
+      autoplay: !matchMedia('(prefers-reduced-motion: reduce)').matches
+    })
+    output.textContent = player.info.backend + ' · Brush the cloth or scroll to zoom'
+    toggle.disabled = hem.disabled = false
+    toggle.textContent = player.playing ? 'Pause' : 'Play'
+    toggle.onclick = () => {
+      player.playing ? player.pause() : player.play()
+      toggle.textContent = player.playing ? 'Pause' : 'Play'
+    }
+    hem.onclick = () => {
+      player.tracking ? player.releaseHem() : player.trackHem(15)
+      hem.textContent = player.tracking ? 'Leave hem' : 'Follow hem'
+    }
+    addEventListener('pagehide', event => { if (!event.persisted) player.dispose() })
+  } catch (error) {
+    output.textContent = 'Could not start the renderer. Check browser graphics acceleration.'
+    console.error(error)
+  }
+</script>
+</html>

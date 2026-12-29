@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191b1b">
+<title>织物与光 · Pashmina</title>
+<link rel="stylesheet" href="./optical-comparison.css">
+</head>
+<body>
+<header>
+  <div class="brand"><i></i><span>Pashmina</span><small>LIGHT STUDIES</small></div>
+  <span id="engine">正在展开织样</span>
+  <a id="home" href="../?sample=fly&amp;mm=15&amp;play=1">卷边跟拍 <span>↗</span></a>
+</header>
+<main>
+  <aside>
+    <div class="chapter"><small><span id="page">01</span> / <span id="caseCount">12</span></small><span id="topic">织物与光</span></div>
+    <nav aria-label="光学实验"></nav>
+    <div class="stepper">
+      <button id="prev" aria-label="上一组">←</button>
+      <select id="case" aria-label="选择对照组"></select>
+      <button id="next" aria-label="下一组">→</button>
+    </div>
+  </aside>
+  <div class="theatre">
+    <div id="frame">
+      <div id="picture">
+        <div id="splitA" class="pane"></div>
+        <div id="splitB" class="pane"></div>
+        <canvas id="delta" hidden></canvas>
+        <div id="labels"><span id="a"></span><span id="b"></span></div>
+        <div id="bar" tabindex="0" role="slider" aria-label="拖动对照分界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48"><i>‹ ›</i></div>
+        <div id="target" hidden></div>
+        <div id="curtain"><div><i></i><span id="hint" role="status">经纬与绒面正在载入</span></div></div>
+      </div>
+      <div id="chart" hidden><div><span id="traceLabel"></span><button id="reAim">重新取点</button></div><canvas id="curve" width="584" height="112"></canvas></div>
+    </div>
+    <div id="player">
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 4L20 12L6 20Z"/></svg></button>
+      <button id="back" title="上一帧" aria-label="上一帧">‹</button>
+      <input type="range" id="timeline" min="0" max="1800" step="1" value="0" aria-label="进度">
+      <button id="forth" title="下一帧" aria-label="下一帧">›</button>
+      <output id="time">00.00 / 30 s</output>
+    </div>
+    <div id="summary">
+      <div><h1 id="title">藏青卷边</h1><p id="note"></p></div>
+      <div id="tools">
+        <button id="proof" aria-pressed="false">线性差值</button>
+        <select id="gain" hidden aria-label="差值倍率"><option value="1">×1</option><option value="8">×8</option><option value="64">×64</option><option value="512">×512</option><option value="2048">×2048</option><option value="8192">×8192</option></select>
+        <button id="track" aria-pressed="false">纱线亮度</button>
+        <button id="gap" aria-pressed="false" hidden>窄光源</button>
+        <button id="extra" aria-pressed="false">实验条件</button>
+      </div>
+    </div>
+    <div id="detail" hidden>
+      <div id="studio">
+        <label>机位<select id="position"></select></label>
+        <label>视野<select id="mm" aria-label="视野宽度"></select></label>
+        <label>染色<select id="colour"></select></label>
+        <label id="noiseLabel">空间扰动<select id="spatial"><option value="1">开</option><option value="0">关</option></select></label>
+      </div>
+      <div id="diskControls" hidden>
+        <label>入射与截面<select id="beam"><option value="4">32.6° / 0.666</option><option value="24">3.7° / 0.011</option><option value="8">27.4° / 0.974</option><option value="0">68.0° / 0.044</option></select></label>
+        <label>吸收<select id="dye"><option value="0">0 mm⁻¹</option><option value="5" selected>5 mm⁻¹</option><option value="15">15 mm⁻¹</option></select></label>
+      </div>
+      <code id="conditions"></code>
+    </div>
+    <footer><span id="gesture">拖动中线对照 · 轻划布面触碰</span><span id="status"></span></footer>
+  </div>
+</main>
+<script type="module" src="./optical-comparison.js"></script>
+</body></html>

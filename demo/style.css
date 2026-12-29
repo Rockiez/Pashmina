@@ -1,0 +1,149 @@
+*{box-sizing:border-box}
+:root {
+  --ink:#15191d;
+  --faint:#686b70;
+  --hair:#3e434980;
+  --paper:#f2f1ee;
+  --gutter:clamp(26px,4.65vw,112px);
+  --pad:clamp(24px,5.25vh,80px);
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --roman:"Baskerville","Times New Roman",serif;
+}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/1.5 var(--serif);overflow:hidden}
+main{position:fixed;inset:0;isolation:isolate;user-select:none;background:radial-gradient(ellipse 72% 86% at 47% -20%,#726e78,transparent),linear-gradient(145deg,#d5cec9,#eee3d8 78%,#e2ddd6)}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage{touch-action:none;cursor:default;pointer-events:auto;opacity:0;transition:opacity .9s}
+/* Keep the controls on the photograph, outside its lighting passes. */
+.brand,.sequence>span,#dye,nav button>*{transition:color .2s,text-shadow .2s}
+.sequence,#dye,nav span{text-shadow:0 1px 3px #fff5}
+nav svg:not(.on-dye),.sequence button:not(.on-dye) svg{filter:drop-shadow(0 0 1px #ffffff4f)}
+.on-dye,.brand.on-dye,#dye.on-dye,nav span.on-dye{color:#faf9f6;text-shadow:0 1px 4px #11162066}
+.on-dye svg,svg.on-dye{filter:drop-shadow(0 1px 1px #11172099)}
+.inscription span{transition:color .11s,text-shadow .11s}
+.inscription span.on-dye{text-shadow:0 1px 3px #15151490,0 0 1px #11162044}
+.seal.on-dye{color:#b6543d;filter:drop-shadow(0 0 1px #f4efed8a)}
+header,footer,.inscription{z-index:2}
+#loading{position:absolute;top:48%;width:100%;text-align:center;letter-spacing:.4em;font:16px var(--serif);pointer-events:none}
+#loading span{display:inline-block;position:relative;padding-left:.4em}
+#loading span::after{content:"";position:absolute;top:calc(100% + 15px);height:1px;left:-32px;right:-32px;background:linear-gradient(90deg,transparent,#6a5241aa 55%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+  #loading span::after{animation:thread 2.6s cubic-bezier(.32,.08,.32,.96) infinite alternate}
+  @keyframes thread{
+    from{opacity:.38;transform:translateX(-17%) scaleX(.52)}
+    58%{opacity:1;transform:translateX(4%) scaleX(1)}
+    to{opacity:.57;transform:translateX(21%) scaleX(.68)}
+  }
+}
+.ready #stage{opacity:1}.ready #loading{display:none}
+header,footer,nav,.sequence,.swatches{display:flex;align-items:center}
+header,footer{position:absolute;left:var(--gutter);right:var(--gutter);justify-content:space-between;pointer-events:none}
+header{top:max(var(--pad),env(safe-area-inset-top))}
+footer{bottom:max(var(--pad),env(safe-area-inset-bottom));line-height:1}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;border:0;padding:0;background:none;color:inherit;font:inherit;min-width:38px;height:44px;transition:opacity .35s,transform .35s,color .17s;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.brand{font:clamp(31px,2.7vw,49px)/.93 var(--roman);letter-spacing:-.045em;text-align:center}
+small{display:block;font:10px/1.5 "Segoe UI",sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.brand small{font-size:clamp(8px,.62vw,12px);letter-spacing:.58em;margin:10px 0 0 .58em}
+nav{gap:clamp(22px,2.65vw,50px);font:450 14px var(--serif);letter-spacing:.14em}
+#about,#frame,#macro{gap:.6em;letter-spacing:.14em}
+#frame svg,#macro svg{width:19px}
+#macro[aria-pressed="true"] circle{fill:currentColor;stroke:none}
+#frame:not(.wide) .plus{display:none}
+#about svg{width:16px;transition:transform .4s,color .2s}
+#about:hover svg{transform:rotate(90deg)}
+#full{margin-right:-8px}
+#full:hover,#toggle:hover{transform:scale(1.12)}
+#frame:hover,.swatches button:hover{opacity:.72}
+.inscription{position:absolute;top:31.5%;left:10.15%;display:flex;flex-direction:row-reverse;gap:clamp(12px,1.6vw,30px);align-items:flex-start;pointer-events:none;transition:opacity .55s,transform .65s,color .17s}
+h1{margin:0;font:300 clamp(49px,min(5.6vw,10.8vh),108px)/1.14 var(--serif);writing-mode:vertical-rl;letter-spacing:.28em}
+.colophon{font-size:clamp(12px,1vw,17px);font-weight:420;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:8px;letter-spacing:.23em}
+.colophon>span{writing-mode:vertical-rl}
+.seal{width:1.52em;height:auto;transform:rotate(-3deg);color:#9e3e28}
+[data-view="wide"] .inscription{transform:translate(-30%,-12%) scale(.76)}
+[data-view="detail"] .inscription{opacity:0;transform:translateX(-6px)}
+.sequence{gap:clamp(10px,1.1vw,21px);font:16px var(--roman);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-left:-5px}
+.total{font-size:14px;opacity:.91}
+.line{height:1px;width:clamp(44px,5vw,110px);background:currentColor;opacity:.5}
+#next svg,#previous svg{width:29px;height:18px;stroke-width:1.1}
+#next:hover{transform:translateX(5px)}#previous:hover{transform:translateX(-5px)}
+#toggle{margin-left:10px}#toggle svg{width:19px;stroke-width:1.9}
+.swatches{gap:4px;margin-right:-8px}
+#dye{font-size:13px;letter-spacing:.16em;margin-right:14px;font-weight:450}
+.swatches button{position:relative}
+.swatches button:after,.swatches button:before{content:"";display:block;border-radius:50%;transition:transform .25s,opacity .25s}
+.swatches button:after{width:18px;height:18px;background:linear-gradient(130deg,#fff2,transparent 70%,#140a0626),var(--tint);box-shadow:inset 0 0 0 1px #21212631}
+.swatches button:before{position:absolute;width:26px;height:26px;border:1px solid currentColor;box-shadow:0 0 0 1px #f4f5f677;transform:scale(.5);opacity:0}
+.swatches button[aria-pressed=true]:before{transform:scale(1);opacity:.8}
+.swatches button:hover:after{transform:scale(1.09)}
+dialog{border:0;color:var(--ink);padding:57px 48px 40px;background:#f4f4f2;max-width:min(440px,91vw);max-height:88dvh;box-shadow:0 24px 70px #191e2428;user-select:text}
+dialog::backdrop{background:#171c2545;backdrop-filter:blur(12px)}
+#close{position:absolute;right:16px;top:16px}
+h2{font:330 36px var(--serif);letter-spacing:.12em;margin:29px 0}
+p{font:16px/2 var(--serif);margin:18px 0}
+.instructions p,dialog a{font:14px/2 var(--serif);color:#50555a}
+.instructions{margin-top:26px;border-top:1px solid #313a4140}
+dialog a{text-underline-offset:5px;text-decoration-color:#71777c7d;font-size:13px}
+dialog{overflow:auto;overscroll-behavior:contain}
+.instructions a{display:block;margin-top:5px;width:fit-content}
+#engine{margin-top:26px;letter-spacing:.13em;font:11px "Segoe UI",sans-serif;color:#626b72}
+@media(max-width:720px){
+  :root{--pad:27px;--gutter:6vw}
+  .brand{font-size:27px}.brand small{font-size:7px;margin-top:7px}
+  #macro svg{display:none}
+  nav{gap:clamp(6px,3.2vw,16px);font-size:13px}
+  #about,#frame,#macro{gap:4px;letter-spacing:.06em}
+  #about svg{width:14px}#full{margin-right:-10px}#full svg{width:18px}
+  .inscription{left:8.4%;top:max(84px,11.6vh);gap:10px}
+  h1{font-size:clamp(41px,10vw,55px)}
+  .colophon{font-size:11px;letter-spacing:.135em;gap:7px;padding-top:4px}
+  [data-view="wide"] .inscription{transform:translate(-8%,-13%) scale(.78)}
+  .sequence{font-size:14px;gap:6px}
+  .line{width:6.5vw}.total{font-size:13px}
+  #next svg,#previous svg{width:22px}
+  #previous,#next,#toggle{min-width:29px}
+  #toggle{margin-left:4px}
+  .swatches{gap:0}#dye{display:none}.swatches button{min-width:34px}
+  .swatches button:after{width:16px;height:16px}
+  .swatches button:before{width:23px;height:23px}
+  dialog{padding:45px 27px 28px}
+}
+@media(max-width:355px){
+  nav{gap:4px}#frame svg{display:none}.brand{font-size:24px}
+  .sequence{gap:4px}
+  .swatches button{min-width:31px}
+}
+@media(max-height:560px){
+  :root{--pad:14px;--gutter:4vw}
+  h1{font-size:38px}.inscription{top:27%;gap:8px;left:8%}
+  .colophon{font-size:10px;gap:5px;padding-top:3px}
+  .brand{font-size:25px}.brand small{margin-top:5px;font-size:7px}
+  #dye{display:none}
+}
+/* Let the lit fold travel above the inscription on landscape screens. */
+@media(min-aspect-ratio:3/2){
+  .inscription{left:clamp(5.3vw,38vw - 49.5vh,10.15vw)}
+}
+@media(max-aspect-ratio:3/2) and (min-width:721px){
+  .inscription{top:max(14vh,var(--pad) + 66px);left:7vw}
+  h1{font-size:min(5.6vw,6.55vh)}
+  .colophon{font-size:clamp(11px,1vw,16px);gap:clamp(9px,1.2vh,14px);padding-top:.38em}
+}
+@media(max-aspect-ratio:3/2) and (max-height:780px){
+  :root{--pad:clamp(14px,3vh,23px)}
+  .inscription{top:max(12.6vh,var(--pad) + 55px);left:7vw;gap:10px}
+  h1{font-size:min(10.4vw,6.25vh)}
+  .colophon{font-size:10px;letter-spacing:.1em;gap:6px;padding-top:2px}
+}
+@media(max-aspect-ratio:3/2) and (max-height:640px){
+  .seal{position:absolute;right:-1.9em;bottom:1.2em}
+}
+@media(min-aspect-ratio:6/5) and (max-aspect-ratio:3/2) and (min-width:721px){
+  .inscription{left:5.8vw;top:38vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.optical-key{position:absolute;z-index:4;top:16.5%;left:4.7%;background:#13171ac9;color:#f8f4e9;padding:12px 16px;max-width:76vw;font:12px/1.7 system-ui;letter-spacing:.1em;pointer-events:none}
+.keyscale{display:flex;align-items:center;gap:10px;margin-top:5px}
+.keyscale i{height:7px;display:block;width:100px;background:linear-gradient(to right,#1b2440,#6eaaa9,#ffe4ab)}
+.keyscale b{font:11px system-ui;letter-spacing:.03em}

@@ -1,0 +1,195 @@
+{
+  "dimensions": [
+    2048,
+    840
+  ],
+  "format": "RGBA16F",
+  "bytes": 13762560,
+  "files": {
+    "ply-table": {
+      "version": 1,
+      "sha256": "e2f8a582dcaf5689b6d6f7837391100d79cbbbf26c95ce7acf1cb6e5be47f854",
+      "bytes": 909312,
+      "payload": "9a8259d530bdcb47333d01c0fab6cef923efaedcfbafcb9b9820301c317a433b"
+    },
+    "layer-table": {
+      "version": 1,
+      "sha256": "5d847b466af9deb04fe5657cc431efbffb2e0bff41fe5a39c7e6e319f5d92a47",
+      "bytes": 614400,
+      "payload": "d9ccb3bd04887bae5334719c76cbec2d8f97f4904754af6dcff5e214a0883864"
+    },
+    "balance-table": {
+      "version": 1,
+      "sha256": "a767fffbf06c851fa7660839a011b950d7c698b72dc8e2c1439156b7d3db108b",
+      "bytes": 712008,
+      "payload": "0d7fe81760c2a02c25ab69469c6284983462dfff09fa52e60422c8f49744ebe0"
+    },
+    "average-table": {
+      "version": 2,
+      "sha256": "7da10898f7d3a9ec80850d6214e84151df0b499d01b11171aa81d3f38515695a",
+      "bytes": 2084544,
+      "payload": "bcaf7d8d5ee01b881f9e0d26c1a9176e604c709672fbda2502f79f16341d34df"
+    },
+    "wave-tile": {
+      "version": 1,
+      "sha256": "d2181bd51e4cfc55fc2f7215bc1d8f12798dddd6af1b7416b4ae65339b48664d",
+      "bytes": 262144,
+      "payload": "74c6876771a2d3d834fa572cb51362b8baea8bf8ff3ad200a0f3fa9a1c2913d5"
+    },
+    "diffraction-tables": {
+      "version": 1,
+      "sha256": "8eae7ff95401b615e12b27f3e6e46e22022e21db8d58cab80128b1de81ceaf94",
+      "bytes": 34816,
+      "payload": "dd4ff1d42c98cf8a2f8ed9a1793f52f4207f4c7babd20cbb8fb31d7e18d4836b"
+    },
+    "fuzz-coefficients": {
+      "version": 1,
+      "sha256": "a81a1f01f91dbf51c8b4652c70b8ca212194ef71023c81fd38b67575683e95a2"
+    },
+    "fuzz-flow": {
+      "version": "951ba6b44221a5b2d5c67e41bf650255704a07477b0c714fe5ccb4652028e6df",
+      "sha256": "58125e400a202b6784a015e844eba15957cf406162b2190cdb077d65a828340f",
+      "bytes": 121500,
+      "payload": "92183c2486e88e4bebfa25c264fe8461ee52364938ee49248be3996019c622bb"
+    },
+    "crossing": {
+      "version": 1,
+      "sha256": "4869ab82cfd41306cb9d5674306646706374707e05a092e7e1e1333db90d6900"
+    }
+  },
+  "blocks": [
+    {
+      "id": "ply",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 111
+    },
+    {
+      "id": "layer",
+      "x": 0,
+      "y": 136,
+      "w": 480,
+      "h": 160
+    },
+    {
+      "id": "balance",
+      "x": 0,
+      "y": 310,
+      "w": 1023,
+      "h": 87
+    },
+    {
+      "id": "average",
+      "x": 780,
+      "y": 520,
+      "w": 987,
+      "h": 264
+    },
+    {
+      "id": "yarns",
+      "x": 1024,
+      "y": 0,
+      "w": 514,
+      "h": 514
+    },
+    {
+      "id": "aperture",
+      "x": 0,
+      "y": 772,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "id": "edge",
+      "x": 64,
+      "y": 772,
+      "w": 128,
+      "h": 2
+    },
+    {
+      "id": "brush0",
+      "x": 1542,
+      "y": 0,
+      "w": 498,
+      "h": 498
+    },
+    {
+      "id": "brush1",
+      "x": 1794,
+      "y": 500,
+      "w": 250,
+      "h": 250
+    },
+    {
+      "id": "brush2",
+      "x": 482,
+      "y": 136,
+      "w": 126,
+      "h": 126
+    },
+    {
+      "id": "brush3",
+      "x": 610,
+      "y": 136,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "id": "brush4",
+      "x": 676,
+      "y": 136,
+      "w": 33,
+      "h": 33
+    },
+    {
+      "id": "wave0",
+      "x": 0,
+      "y": 512,
+      "w": 513,
+      "h": 257
+    },
+    {
+      "id": "wave1",
+      "x": 513,
+      "y": 512,
+      "w": 257,
+      "h": 129
+    },
+    {
+      "id": "wave2",
+      "x": 513,
+      "y": 641,
+      "w": 129,
+      "h": 65
+    },
+    {
+      "id": "wave3",
+      "x": 513,
+      "y": 706,
+      "w": 65,
+      "h": 33
+    },
+    {
+      "id": "wave4",
+      "x": 513,
+      "y": 739,
+      "w": 33,
+      "h": 17
+    },
+    {
+      "id": "wave5",
+      "x": 513,
+      "y": 756,
+      "w": 17,
+      "h": 9
+    },
+    {
+      "id": "wave6",
+      "x": 513,
+      "y": 765,
+      "w": 9,
+      "h": 5
+    }
+  ]
+}

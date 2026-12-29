@@ -1,0 +1,50 @@
+{
+  "name": "@rockiez/pashmina",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A real-time woven textile renderer for the browser, built with Three.js, WebGPU and WebAssembly.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Rockiez",
+  "homepage": "https://rockiez.github.io/Pashmina/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rockiez/Pashmina.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./lib/pashmina.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "lib/",
+    "index.d.ts",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "wasm": "node scripts/compile.mjs && node scripts/compile-slack.mjs",
+    "test:performance": "node tests/slack.mjs && node tests/texture-cache-store.mjs && node tests/texture-images.mjs",
+    "dev": "npm run engine && vite",
+    "build": "npm run engine && vite build && node scripts/standalone.mjs && node scripts/optics/build-comparison.mjs && node scripts/optics/check-offline.mjs && node scripts/site.mjs",
+    "preview": "vite preview",
+    "test": "npm run wasm && npm run test:performance && node tests/motion.mjs && node tests/secondary-folds.mjs && node tests/crease-relief.mjs && node tests/raised-nap.mjs && node tests/wind-buffer.mjs && node tests/pointer.mjs && node tests/nap-trace.mjs && node tests/nap-gpu.mjs && node tests/yarn-relief.mjs && node tests/post-cost.mjs --shaders && node tests/touch-profile.mjs && node tests/studio.mjs && node tests/diffusion.mjs && node tests/pile.mjs && node tests/shell.mjs && node tests/normals.mjs && node tests/pick.mjs && node tests/border.mjs && node tests/strain.mjs && node tests/flow.mjs && node tests/framing.mjs && node tests/follow.mjs && node tests/fibres.mjs && node tests/optics.mjs && node tests/hem.mjs && node tests/tracking.mjs && node tests/clearance.mjs",
+    "test:edge": "node tests/border.mjs --loop && node tests/clearance.mjs --fine --frames 900 && node tests/clearance.mjs --fine --frames 900 --brush",
+    "test:follow": "node tests/follow.mjs --loop && node tests/nap-gpu.mjs --loop && node tests/yarn-relief.mjs --loop --passes",
+    "test:shell": "node tests/shell.mjs && node tests/clearance.mjs --shell --frames 900 && node tests/clearance.mjs --shell --frames 900 --brush",
+    "test:loop": "node tests/continuity.mjs && node tests/sweep.mjs && node tests/clearance.mjs --frames 900 && node tests/sweep.mjs public/wind.wasm 900 --brush && node tests/clearance.mjs --frames 900 --brush",
+    "test:optics": "node tests/optical-integrity.mjs && node tests/optical-units.mjs && node tests/optical-energy.mjs && node tests/transmission.mjs && node tests/ply-fit.mjs && node tests/ply-shaders.mjs && node tests/ply-reciprocity.mjs && node tests/optical-filter.mjs && node tests/wave-stability.mjs && node tests/wave-balance.mjs && node tests/wave-pair.mjs && node tests/diffraction-kernels.mjs && node tests/fuzz-model.mjs && node tests/tuft-motion.mjs && node tests/atelier.mjs && node tests/optical-bindings.mjs",
+    "engine": "npm run wasm && node scripts/build-engine.mjs",
+    "test:engine": "node tests/export.mjs",
+    "prepack": "npm run engine"
+  },
+  "devDependencies": {
+    "three": "0.188.0",
+    "assemblyscript": "^0.28.0",
+    "vite": "8.4.6"
+  }
+}
